@@ -5,6 +5,10 @@ import type { CommandClassModule, PropertyVariant } from './types.ts'
 
 const ZWAVE_MOTION = {
   IDLE: 0,
+  // 7 (location provided) and 8 are the two flavours of the same event: some
+  // sensors report where the motion happened. Missing 7 froze the feature on
+  // its previous value, "no motion" included.
+  MOTION_DETECTION_LOCATION_PROVIDED: 7,
   MOTION_DETECTION: 8,
 }
 
@@ -114,7 +118,10 @@ export const notification: CommandClassModule = {
                 if (raw === ZWAVE_MOTION.IDLE) {
                   return STATE.OFF
                 }
-                if (raw === ZWAVE_MOTION.MOTION_DETECTION) {
+                if (
+                  raw === ZWAVE_MOTION.MOTION_DETECTION ||
+                  raw === ZWAVE_MOTION.MOTION_DETECTION_LOCATION_PROVIDED
+                ) {
                   return STATE.ON
                 }
                 return null

@@ -49,18 +49,19 @@ test('a binary switch sends a boolean set command', () => {
   ])
 })
 
-test('turning a dimmer on sets 99 and syncs its position and restorePrevious', () => {
+test('turning a dimmer on restores its previous level (255) and syncs on/off and restorePrevious', () => {
   const { dispatcher, published, states } = setup()
 
   dispatcher.setValue(device, feature('6:0:multilevel_switch:currentvalue:state', 'switch'), 1)
 
   assert.deepEqual(published[0]?.payload, {
-    args: [{ nodeId: 6, commandClass: 38, endpoint: 0 }, 'set', [99]],
+    args: [{ nodeId: 6, commandClass: 38, endpoint: 0 }, 'set', [255]],
   })
+  // The position is left to the device's own report: the level restored is unknown.
   assert.deepEqual(
     states.map((entry) => [entry.featureExternalId, entry.state]),
     [
-      [`ext:${SELECTOR}:6:0:multilevel_switch:currentvalue:position`, 99],
+      [`ext:${SELECTOR}:6:0:multilevel_switch:currentvalue:state`, 1],
       [`ext:${SELECTOR}:6:0:multilevel_switch:restoreprevious`, 1],
     ],
   )
