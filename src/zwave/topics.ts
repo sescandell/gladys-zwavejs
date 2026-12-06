@@ -3,9 +3,9 @@ import type { TopicSettings } from '../config.ts'
 /**
  * The Z-Wave JS UI topic tree.
  *
- * Every topic derives from the prefix and the gateway name, which are fixed
- * (see TOPIC_SETTINGS) and mirrored by the setup instructions the user follows
- * in Z-Wave JS UI.
+ * Every topic derives from the prefix and the gateway name, which come from
+ * the integration configuration (see resolveTopicSettings) and must match the
+ * "Prefix" and "Name" of the Z-Wave JS UI MQTT settings.
  */
 export interface Topics {
   /** Response carrying the full node list. */

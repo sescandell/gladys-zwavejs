@@ -62,8 +62,8 @@
         "fr": "Configurer Z-Wave JS UI"
       },
       "description": {
-        "en": "In the Z-Wave JS UI settings, MQTT section: set \"Name\" to zwave-js-ui and leave \"Prefix\" at zwave — the integration expects those exact values to build its topics. Then, in the Gateway section, set \"Topic type\" to Named topics and \"Payload type\" to Entire Z-Wave value Object, and enable Send Z-Wave events, Include Node info and Publish node details. Without these, no device state ever reaches Gladys. The two screenshots below show the expected settings.",
-        "fr": "Dans les réglages de Z-Wave JS UI, section MQTT : mettez « Name » à zwave-js-ui et laissez « Prefix » à zwave — l'intégration attend exactement ces valeurs pour construire ses topics. Puis, dans la section Gateway, mettez « Topic type » à Named topics et « Payload type » à Entire Z-Wave value Object, et activez Send Z-Wave events, Include Node info et Publish node details. Sans cela, aucun état d'appareil n'arrivera jusqu'à Gladys. Les deux captures ci-dessous montrent les réglages attendus."
+        "en": "In the Z-Wave JS UI settings, MQTT section, note the \"Name\" (zwave-js-ui by default) and the \"Prefix\" (zwave by default): fill them in below if you changed them. Then, in the Gateway section, enable Send Z-Wave events — without it, no device state ever reaches Gladys. Nothing else needs to change, so other MQTT consumers keep working. The two screenshots below show the relevant settings.",
+        "fr": "Dans les réglages de Z-Wave JS UI, section MQTT, repérez le « Name » (zwave-js-ui par défaut) et le « Prefix » (zwave par défaut) : renseignez-les ci-dessous si vous les avez modifiés. Puis, dans la section Gateway, activez Send Z-Wave events — sans cela, aucun état d'appareil n'arrivera jusqu'à Gladys. Rien d'autre n'est à changer, les autres consommateurs MQTT continuent donc de fonctionner. Les deux captures ci-dessous montrent les réglages concernés."
       },
       "links": [
         {
@@ -81,6 +81,40 @@
           }
         }
       ]
+    },
+    {
+      "key": "zwave_name",
+      "type": "string",
+      "default": "zwave-js-ui",
+      "label": {
+        "en": "Z-Wave JS UI name",
+        "fr": "Nom Z-Wave JS UI"
+      },
+      "description": {
+        "en": "The \"Name\" of the MQTT section in Z-Wave JS UI. Leave the default unless you changed it there.",
+        "fr": "Le « Name » de la section MQTT de Z-Wave JS UI. Gardez la valeur par défaut sauf si vous l'avez modifiée là-bas."
+      },
+      "placeholder": {
+        "en": "zwave-js-ui",
+        "fr": "zwave-js-ui"
+      }
+    },
+    {
+      "key": "mqtt_prefix",
+      "type": "string",
+      "default": "zwave",
+      "label": {
+        "en": "MQTT topic prefix",
+        "fr": "Préfixe des topics MQTT"
+      },
+      "description": {
+        "en": "The \"Prefix\" of the MQTT section in Z-Wave JS UI. Leave the default unless you changed it there.",
+        "fr": "Le « Prefix » de la section MQTT de Z-Wave JS UI. Gardez la valeur par défaut sauf si vous l'avez modifié là-bas."
+      },
+      "placeholder": {
+        "en": "zwave",
+        "fr": "zwave"
+      }
     },
     {
       "key": "mqtt_url",

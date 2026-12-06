@@ -16,31 +16,26 @@ devices, and Gladys commands into Z-Wave commands.
 
 ## Setting up Z-Wave JS UI
 
-The integration expects MQTT topics named in a specific way. These are not
-configurable on the Gladys side: Z-Wave JS UI is the one that must match.
+The integration reads the topics Z-Wave JS UI publishes under its MQTT
+settings. It needs very little from Z-Wave JS UI, and leaves the rest alone so
+that other MQTT consumers keep working.
 
 In **Settings**, **MQTT** section:
 
-- **Name**: `zwave-js-ui` — otherwise the prefix of some topics will be wrong;
-- **Prefix**: `zwave`;
 - **Host url** / **Port**: your broker, plus the username and password if it
-  requires them.
+  requires them;
+- note the **Name** (`zwave-js-ui` by default) and the **Prefix** (`zwave` by
+  default). You do not need to change them: enter them in the integration
+  configuration instead (see below) if they differ from the defaults.
 
 ![MQTT section](./images/zwavejs-ui-mqtt-configuration.jpg)
 
-Then, in the **Gateway** section, exactly these settings:
-
-- **Topic type**: `Named topics`;
-- **Payload type**: `Entire Z-Wave value Object`;
-- **Send Z-Wave events**: enabled;
-- **Include Node info**: enabled;
-- **Publish node details**: enabled;
-- **Ignore location** and **Ignore status updates**: disabled.
+Then, in the **Gateway** section, make sure **Send Z-Wave events** is enabled.
+Without it, no device state ever reaches Gladys. The other settings of that
+section (topic type, payload type, node info…) are not used by the integration:
+leave them as they are.
 
 ![Gateway section](./images/zwavejs-ui-gateway-configuration.jpg)
-
-Without the payload type and the Z-Wave events, no device state ever reaches
-Gladys.
 
 ## Configuring the integration
 
@@ -48,7 +43,11 @@ In Gladys, open the integration's **Configuration** tab:
 
 1. **MQTT broker URL** — for example `mqtt://192.168.1.10:1883`.
 2. **MQTT username / password** — leave empty for an anonymous broker.
-3. Save.
+3. **Z-Wave JS UI name** and **MQTT topic prefix** — the **Name** and **Prefix**
+   of the Z-Wave JS UI MQTT section. The defaults (`zwave-js-ui` and `zwave`)
+   match Z-Wave JS UI's own defaults; change them only if you changed them
+   there.
+4. Save.
 
 Use **Test the connection** to check the link: it reports the broker it reached
 and how many Z-Wave nodes it can see.
@@ -123,9 +122,10 @@ above are created.
 
 **Nothing appears in Discovery.** Check the Configuration tab status. If it
 says the broker is unreachable, the URL or the credentials are wrong. If it is
-connected but no node shows up, go back over "Setting up Z-Wave JS UI": **Name**
-must be `zwave-js-ui` and **Prefix** `zwave`, or the integration listens on
-topics nobody publishes to.
+connected but no node shows up, go back over "Setting up Z-Wave JS UI": the
+**Z-Wave JS UI name** and **MQTT topic prefix** of the integration must equal
+the **Name** and **Prefix** of Z-Wave JS UI, and **Send Z-Wave events** must be
+enabled, or the integration listens on topics nobody publishes to.
 
 **A device stopped updating.** Look at the badge on its card first. **Unreachable**
 means Z-Wave JS UI declared the node dead, or removed it from the network; an

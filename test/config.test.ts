@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { resolveBroker, sameBroker, TOPIC_SETTINGS } from '../src/config.ts'
+import {
+  resolveBroker,
+  resolveTopicSettings,
+  sameBroker,
+  sameTopicSettings,
+  TOPIC_SETTINGS,
+} from '../src/config.ts'
 
 const SELECTOR = 'ext-dev-test'
 
@@ -59,11 +65,35 @@ test('sameBroker only ignores what does not affect the connection', () => {
   assert.equal(sameBroker(undefined, undefined), true)
 })
 
-test('the topic coordinates are the ones the user is told to set in Z-Wave JS UI', () => {
-  // Fixed, not configurable: the setup instructions and these values are one
-  // and the same contract, and they must not drift apart.
+test('the default topic coordinates are the historical ones', () => {
+  // Frozen: an installation that never fills in Name and Prefix must keep
+  // listening where it always did.
   assert.deepEqual(TOPIC_SETTINGS, {
     prefix: 'zwave',
     gateway: 'ZWAVE_GATEWAY-zwave-js-ui',
   })
+  assert.deepEqual(resolveTopicSettings({}), TOPIC_SETTINGS)
+  assert.deepEqual(resolveTopicSettings({ zwave_name: '  ', mqtt_prefix: '' }), TOPIC_SETTINGS)
+})
+
+test('Name and Prefix are configurable', () => {
+  const settings = resolveTopicSettings({
+    zwave_name: ' my-stick ',
+    mqtt_prefix: 'home/zwave',
+  })
+  assert.deepEqual(settings, {
+    prefix: 'home/zwave',
+    gateway: 'ZWAVE_GATEWAY-my-stick',
+  })
+})
+
+test('stray slashes around the prefix do not create empty topic levels', () => {
+  assert.equal(resolveTopicSettings({ mqtt_prefix: '/zwave/' }).prefix, 'zwave')
+  assert.equal(resolveTopicSettings({ mqtt_prefix: '/' }).prefix, 'zwave')
+})
+
+test('sameTopicSettings detects a moved topic tree', () => {
+  assert.equal(sameTopicSettings(resolveTopicSettings({}), TOPIC_SETTINGS), true)
+  assert.equal(sameTopicSettings(resolveTopicSettings({ zwave_name: 'x' }), TOPIC_SETTINGS), false)
+  assert.equal(sameTopicSettings(resolveTopicSettings({ mqtt_prefix: 'x' }), TOPIC_SETTINGS), false)
 })

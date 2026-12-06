@@ -8,6 +8,11 @@ export const DEFAULT_CONFIG = {
   mqtt_url: '',
   mqtt_username: '',
   mqtt_password: '',
+  // Z-Wave JS UI's own defaults for the MQTT "Name" and "Prefix" settings, so
+  // an installation that never touches these two fields keeps listening where
+  // it always did.
+  zwave_name: 'zwave-js-ui',
+  mqtt_prefix: 'zwave',
 } as const
 
 /** Everything needed to open the MQTT connection — and nothing else. */
@@ -25,14 +30,13 @@ export interface TopicSettings {
 }
 
 /**
- * Where Z-Wave JS UI publishes. Fixed rather than configurable: the user is
- * told to set the gateway "Name" to zwave-js-ui and keep "Prefix" at zwave —
- * a handful of settings that must match on both sides, and are far easier to
- * get right from a screenshot than from two free-text fields.
+ * Where Z-Wave JS UI publishes when neither field is customised. Exported as a
+ * constant because it is also the historical, frozen behaviour: the defaults
+ * of the manifest must keep resolving to exactly this.
  */
 export const TOPIC_SETTINGS: TopicSettings = {
-  prefix: 'zwave',
-  gateway: 'ZWAVE_GATEWAY-zwave-js-ui',
+  prefix: DEFAULT_CONFIG.mqtt_prefix,
+  gateway: `ZWAVE_GATEWAY-${DEFAULT_CONFIG.zwave_name}`,
 }
 
 function readString(config: IntegrationConfig, key: keyof typeof DEFAULT_CONFIG): string {
@@ -86,4 +90,28 @@ export function sameBroker(a: BrokerSettings | undefined, b: BrokerSettings | un
     return a === b
   }
   return a.url === b.url && a.username === b.username && a.password === b.password
+}
+
+/**
+ * Resolve the topic coordinates from the "Name" and "Prefix" the user set in
+ * Z-Wave JS UI. Both are configurable so that this integration can read a
+ * Z-Wave JS UI instance whose settings other MQTT consumers depend on, instead
+ * of forcing the user to rename them.
+ *
+ * Z-Wave JS UI builds the gateway segment as `ZWAVE_GATEWAY-<name>`; the
+ * prefix may be several levels deep (`home/zwave`) but a stray leading or
+ * trailing slash would produce an empty topic level nobody publishes to.
+ */
+export function resolveTopicSettings(config: IntegrationConfig): TopicSettings {
+  const name = readString(config, 'zwave_name')
+  const prefix = readString(config, 'mqtt_prefix').replace(/^\/+|\/+$/g, '')
+  return {
+    prefix: prefix === '' ? DEFAULT_CONFIG.mqtt_prefix : prefix,
+    gateway: `ZWAVE_GATEWAY-${name}`,
+  }
+}
+
+/** True when the two settings would subscribe to the same topic tree. */
+export function sameTopicSettings(a: TopicSettings, b: TopicSettings): boolean {
+  return a.prefix === b.prefix && a.gateway === b.gateway
 }
