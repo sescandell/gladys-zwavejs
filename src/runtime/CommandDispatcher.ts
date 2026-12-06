@@ -2,19 +2,45 @@ import type { Device, DeviceFeature, Logger } from '@gladysassistant/integration
 
 import { parseFeatureId, featureSuffix, type ParsedFeatureId } from '../mapping/externalId.ts'
 import type { Topics } from '../zwave/topics.ts'
+import type { CommandReply } from '../zwave/CommandReplies.ts'
 import { getCommandClass, resolveCommand } from '../zwave/commandClasses/index.ts'
 import type { SiblingStateUpdate } from '../zwave/commandClasses/types.ts'
 import type { PendingState } from './state.ts'
+
+export interface ReplyWaiter {
+  /** Resolves `undefined` when no answer came in time. */
+  readonly reply: Promise<CommandReply | undefined>
+  readonly cancel: () => void
+}
 
 export interface CommandDispatcherOptions {
   readonly logger: Logger
   readonly selector: string
   readonly externalId: (suffix: string) => string
   readonly topics: () => Topics
+  /** Throws when the message cannot be handed to the broker. */
   readonly publish: (topic: string, payload: string) => void
+  /**
+   * Start waiting for Z-Wave JS UI's answer to a request. Absent, commands
+   * are fire-and-forget. Called BEFORE `publish`, so a fast answer is not lost.
+   */
+  readonly expectReply?: (payload: string) => ReplyWaiter
   /** Applies the sibling states locally, right after the command is sent. */
   readonly pushStates: (states: readonly PendingState[]) => void
 }
+
+/**
+ * zwave-js `SetValueStatus` values that mean the write did not happen
+ * (NoDeviceSupport, Fail, EndpointNotFound, NotImplemented, InvalidValue).
+ * Working (1) and the two Success codes are deliberately absent.
+ */
+const WRITE_FAILURES: ReadonlySet<number> = new Set([0, 2, 3, 4, 5])
+
+/**
+ * `SupervisionStatus.Fail`. NoSupport (0) is not a failure for a command: the
+ * node simply does not confirm, and the command was still sent.
+ */
+const SUPERVISION_FAIL = 2
 
 /**
  * Translates a Gladys command into a Z-Wave JS UI MQTT message.
@@ -30,8 +56,12 @@ export class CommandDispatcher {
     this.options = options
   }
 
-  /** Throwing here is how the SDK acks the command as failed. */
-  setValue(_device: Device, feature: DeviceFeature, value: number): void {
+  /**
+   * Throwing, or rejecting, is how the SDK acks the command as failed.
+   * Everything that can be checked locally throws synchronously; the promise
+   * only exists to wait for Z-Wave JS UI's answer.
+   */
+  setValue(_device: Device, feature: DeviceFeature, value: number): void | Promise<void> {
     const externalId = feature.external_id
     const parsed = parseFeatureId(externalId, this.options.selector)
     if (!parsed) {
@@ -56,12 +86,12 @@ export class CommandDispatcher {
     }
     const topics = this.options.topics()
 
+    let topic: string
+    let payload: string
     if (command.api === 'sendCommand') {
       // https://zwave-js.github.io/zwave-js-ui/#/guide/mqtt?id=sendcommand
-      this.options.publish(
-        topics.sendCommand,
-        JSON.stringify({ args: [target, command.name, command.args] }),
-      )
+      topic = topics.sendCommand
+      payload = JSON.stringify({ args: [target, command.name, command.args] })
     } else {
       // https://zwave-js.github.io/zwave-js-ui/#/guide/mqtt?id=writevalue
       const valueId = {
@@ -71,10 +101,60 @@ export class CommandDispatcher {
         // class (thermostat setpoints); omitted otherwise, as zwave-js expects.
         ...(command.propertyKey === undefined ? {} : { propertyKey: command.propertyKey }),
       }
-      this.options.publish(topics.writeValue, JSON.stringify({ args: [valueId, command.args[0]] }))
+      topic = topics.writeValue
+      payload = JSON.stringify({ args: [valueId, command.args[0]] })
     }
 
-    this.applySiblingStates(parsed, resolved.propertyKeyName, command.stateUpdates)
+    const waiter = this.options.expectReply?.(payload)
+    try {
+      this.options.publish(topic, payload)
+    } catch (error) {
+      waiter?.cancel()
+      throw error
+    }
+
+    if (!waiter) {
+      this.applySiblingStates(parsed, resolved.propertyKeyName, command.stateUpdates)
+      return
+    }
+    // The siblings follow the answer, not the request: a command that failed
+    // must not leave the UI showing a state the device never reached.
+    return waiter.reply.then((reply) => {
+      this.checkReply(reply, command.api, externalId)
+      this.applySiblingStates(parsed, resolved.propertyKeyName, command.stateUpdates)
+    })
+  }
+
+  /**
+   * Turn Z-Wave JS UI's answer into an error when the command failed.
+   *
+   * No answer is NOT a failure: the command was delivered, and a sleeping
+   * node only executes it when it wakes up. Failing there would tell the user
+   * a working command did not work.
+   */
+  private checkReply(
+    reply: CommandReply | undefined,
+    api: 'sendCommand' | 'writeValue',
+    externalId: string,
+  ): void {
+    if (!reply) {
+      this.options.logger.debug(`No answer from Z-Wave JS UI for "${externalId}"`)
+      return
+    }
+    if (reply.success === false) {
+      throw new Error(reply.message ?? `Z-Wave JS UI refused the command on "${externalId}"`)
+    }
+    const status = (reply.result as { status?: unknown } | undefined)?.status
+    if (typeof status !== 'number') {
+      return
+    }
+    const failed = api === 'writeValue' ? WRITE_FAILURES.has(status) : status === SUPERVISION_FAIL
+    if (failed) {
+      throw new Error(
+        (reply.result as { message?: string }).message ??
+          `The device did not execute the command on "${externalId}" (status ${status})`,
+      )
+    }
   }
 
   /**

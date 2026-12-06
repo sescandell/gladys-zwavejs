@@ -135,6 +135,17 @@ export class ZwaveJsUiClient {
     }
   }
 
+  /**
+   * Like `publish`, but a message that cannot be sent is an error. Used for
+   * commands: a dropped command must not be acked to Gladys as executed.
+   */
+  send(topic: string, payload: string): void {
+    if (!this.client?.connected) {
+      throw new Error('The MQTT broker is not connected')
+    }
+    this.publish(topic, payload)
+  }
+
   publish(topic: string, payload: string): void {
     const client = this.client
     if (!client?.connected) {

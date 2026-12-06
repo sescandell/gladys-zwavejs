@@ -19,6 +19,7 @@ import type {
 import { NodeRegistry } from '../zwave/NodeRegistry.ts'
 import { ZwaveJsUiClient } from '../zwave/ZwaveJsUiClient.ts'
 import { buildTopics, nodeEventName, type Topics } from '../zwave/topics.ts'
+import { CommandReplies, type CommandReply } from '../zwave/CommandReplies.ts'
 import { CommandDispatcher } from './CommandDispatcher.ts'
 import { StatePublisher } from './StatePublisher.ts'
 import { TransportPublisher } from './TransportPublisher.ts'
@@ -29,6 +30,13 @@ const NODE_REMOVED_EVENT = 'node_removed'
 const NODE_VALUE_UPDATED_EVENT = 'node_value_updated'
 /** Node events that only say the node status changed — they feed the transport badge. */
 const NODE_STATUS_EVENTS = new Set(['node_dead', 'node_alive', 'node_sleep', 'node_wakeup'])
+
+/**
+ * How long a command waits for Z-Wave JS UI's answer. Gladys acks a command
+ * within a few seconds, so this stays under it; a node that answers later
+ * (asleep) is treated as accepted rather than failed.
+ */
+const COMMAND_REPLY_TIMEOUT_MS = 4000
 
 /** Coalescing window for discovery publications (node event bursts). */
 const DISCOVERY_DEBOUNCE_MS = 500
@@ -59,6 +67,7 @@ export class ZwaveIntegration {
   private readonly states: StatePublisher
   private readonly transports: TransportPublisher
   private readonly commands: CommandDispatcher
+  private readonly replies = new CommandReplies(COMMAND_REPLY_TIMEOUT_MS)
   private readonly client: ZwaveJsUiClient
 
   /**
@@ -105,7 +114,8 @@ export class ZwaveIntegration {
       selector: gladys.selector,
       externalId,
       topics: () => this.topics,
-      publish: (topic, payload) => this.client.publish(topic, payload),
+      publish: (topic, payload) => this.client.send(topic, payload),
+      expectReply: (payload) => this.replies.expect(payload),
       pushStates: (pending) => this.states.push(pending),
     })
 
@@ -169,6 +179,7 @@ export class ZwaveIntegration {
       // Drains what is still publishable before the socket goes away.
       await this.states.stop()
       await this.transports.stop()
+      this.replies.clear()
       await this.client.close()
     })
   }
@@ -181,6 +192,7 @@ export class ZwaveIntegration {
 
     if (!broker) {
       this.broker = undefined
+      this.replies.clear()
       await this.client.close()
       await this.setStatus(false, NOT_CONFIGURED)
       return
@@ -233,6 +245,11 @@ export class ZwaveIntegration {
       parsed = JSON.parse(payload)
     } catch {
       this.logger.debug(`Ignoring a non-JSON payload on ${topic}`)
+      return
+    }
+
+    if (topic === this.topics.sendCommandReply || topic === this.topics.writeValueReply) {
+      this.replies.handle(parsed as CommandReply)
       return
     }
 
@@ -389,13 +406,13 @@ export class ZwaveIntegration {
     this.client.requestNodes()
   }
 
-  setValue(device: Device, feature: DeviceFeature, value: number | string): void {
+  setValue(device: Device, feature: DeviceFeature, value: number | string): void | Promise<void> {
     // Gladys only sends strings to `text` features, and the mapping never
     // produces one: a string here is a feature we did not create.
     if (typeof value !== 'number') {
       throw new Error(`Unexpected non-numeric value for "${feature.external_id}"`)
     }
-    this.commands.setValue(device, feature, value)
+    return this.commands.setValue(device, feature, value)
   }
 
   /**

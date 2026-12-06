@@ -332,3 +332,19 @@ Adding support for a device usually means:
 3. assert the features it produces, and the states its values convert to;
 4. run the golden test — it must stay green, or the difference is declared with
    its reason.
+
+---
+
+## Command feedback
+
+The features declare `has_feedback: false`, so Gladys stores a commanded state
+as soon as the SDK acks the command: throwing (or rejecting) from `setValue`
+is the only way to tell the user it did not happen.
+
+- `ZwaveJsUiClient.send` throws when the broker is not connected; `publish`
+  stays best effort, for requests that can be repeated (`getNodes`).
+- Z-Wave JS UI answers on `api/sendCommand` and `api/writeValue` (no `/set`)
+  and echoes the request under `origin`. `CommandReplies` matches on that echo.
+- **No answer is not a failure**: a sleeping node's command is queued until it
+  wakes up, so a timeout accepts the command. Only an explicit failure rejects.
+- Sibling states are applied after the answer, never after a failure.
