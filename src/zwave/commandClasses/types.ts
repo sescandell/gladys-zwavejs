@@ -15,6 +15,8 @@ export interface FeatureSpec {
   readonly read_only: boolean
   readonly has_feedback: boolean
   readonly keep_history: boolean
+  /** Exact list of values the UI may offer, for an enum-like feature. */
+  readonly supported_options?: Array<{ value: number; label: string; sort_order: number }>
 }
 
 /**
