@@ -132,10 +132,10 @@ les fonctionnalités ci-dessus sont créées.
 **Rien n'apparaît dans la Découverte.** Regardez le statut dans l'onglet
 Configuration. S'il indique que le broker est injoignable, l'URL ou les
 identifiants sont erronés. S'il est connecté mais qu'aucun nœud n'apparaît,
-reprenez la section « Configurer Z-Wave JS UI » : le **Nom Z-Wave JS UI** et le **Préfixe
-des topics MQTT** de l'intégration doivent être égaux au **Name** et au
-**Prefix** de Z-Wave JS UI, et **Send Z-Wave events** doit être activé, faute de quoi l'intégration écoute des
-topics que personne n'alimente.
+reprenez la section « Configurer Z-Wave JS UI » : le **Nom Z-Wave JS UI** et le
+**Préfixe des topics MQTT** de l'intégration doivent être égaux au **Name** et
+au **Prefix** de Z-Wave JS UI, et **Send Z-Wave events** doit être activé,
+faute de quoi l'intégration écoute des topics que personne n'alimente.
 
 **Un appareil ne se met plus à jour.** Regardez d'abord le badge sur sa carte.
 **Injoignable** signifie que Z-Wave JS UI a déclaré le nœud mort, ou l'a

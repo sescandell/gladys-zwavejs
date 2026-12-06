@@ -98,17 +98,25 @@ export function sameBroker(a: BrokerSettings | undefined, b: BrokerSettings | un
  * Z-Wave JS UI instance whose settings other MQTT consumers depend on, instead
  * of forcing the user to rename them.
  *
- * Z-Wave JS UI builds the gateway segment as `ZWAVE_GATEWAY-<name>`; the
- * prefix may be several levels deep (`home/zwave`) but a stray leading or
- * trailing slash would produce an empty topic level nobody publishes to.
+ * Both values mirror what Z-Wave JS UI does, or the integration would listen
+ * on a topic nobody publishes to, with no error to tell the user why:
+ * - the gateway segment is `sanitizeTopic('ZWAVE_GATEWAY-' + name)`
+ *   (api/lib/utils.ts, MqttClient._init): every whitespace becomes `_`, then
+ *   everything outside `[A-Za-z0-9-_À-ÖØ-öø-ÿ/]` is dropped;
+ * - the prefix is used verbatim, with no normalisation upstream, so a leading
+ *   slash is a real part of the topic (`/zwave` publishes under `/zwave/...`).
  */
 export function resolveTopicSettings(config: IntegrationConfig): TopicSettings {
   const name = readString(config, 'zwave_name')
-  const prefix = readString(config, 'mqtt_prefix').replace(/^\/+|\/+$/g, '')
   return {
-    prefix: prefix === '' ? DEFAULT_CONFIG.mqtt_prefix : prefix,
-    gateway: `ZWAVE_GATEWAY-${name}`,
+    prefix: readString(config, 'mqtt_prefix'),
+    gateway: sanitizeTopic(`ZWAVE_GATEWAY-${name}`),
   }
+}
+
+/** Port of Z-Wave JS UI's `sanitizeTopic` (without its optional slash removal). */
+function sanitizeTopic(value: string): string {
+  return value.replace(/\s/g, '_').replace(/[^A-Za-z0-9\-_À-ÖØ-öø-ÿ/]/g, '')
 }
 
 /** True when the two settings would subscribe to the same topic tree. */

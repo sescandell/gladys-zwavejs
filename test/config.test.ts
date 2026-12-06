@@ -87,9 +87,20 @@ test('Name and Prefix are configurable', () => {
   })
 })
 
-test('stray slashes around the prefix do not create empty topic levels', () => {
-  assert.equal(resolveTopicSettings({ mqtt_prefix: '/zwave/' }).prefix, 'zwave')
-  assert.equal(resolveTopicSettings({ mqtt_prefix: '/' }).prefix, 'zwave')
+test('the prefix is used verbatim, a leading slash included', () => {
+  // Z-Wave JS UI does not normalise it: "/zwave" really publishes under
+  // "/zwave/...".
+  assert.equal(resolveTopicSettings({ mqtt_prefix: '/zwave' }).prefix, '/zwave')
+  assert.equal(resolveTopicSettings({ mqtt_prefix: 'zwave/' }).prefix, 'zwave/')
+})
+
+const gateway = (zwave_name: string) => resolveTopicSettings({ zwave_name }).gateway
+
+test('the name is sanitized the way Z-Wave JS UI does it', () => {
+  assert.equal(gateway('Mon Zwave'), 'ZWAVE_GATEWAY-Mon_Zwave')
+  assert.equal(gateway('zwave.js'), 'ZWAVE_GATEWAY-zwavejs')
+  assert.equal(gateway('Cuisine été'), 'ZWAVE_GATEWAY-Cuisine_été')
+  assert.equal(gateway('zwave-js_ui'), 'ZWAVE_GATEWAY-zwave-js_ui')
 })
 
 test('sameTopicSettings detects a moved topic tree', () => {
