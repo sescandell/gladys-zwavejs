@@ -50,8 +50,6 @@ const dimmerState: ExposedFeature = {
   },
 }
 
-const RESTORE_PREVIOUS_LEVEL = 255
-
 const dimmerCurrentValue: PropertyVariant = {
   expose: [dimmerPosition, dimmerState],
   fromZwave: [
@@ -69,14 +67,11 @@ const dimmerCurrentValue: PropertyVariant = {
   toZwave: {
     state: (value) =>
       value === STATE.ON
-        ? // 255 is the Multilevel Switch "restore previous level" value, what
-          // Home Assistant sends by default. The final level is unknown here, so
-          // the position is NOT synced locally: the device reports it itself.
-          sendCommand(
+        ? sendCommand(
             'set',
-            [RESTORE_PREVIOUS_LEVEL],
+            [99],
             [
-              { featureName: 'state', value: STATE.ON },
+              { featureName: 'position', value: 99 },
               { propertyName: 'restoreprevious', value: STATE.ON },
             ],
           )
