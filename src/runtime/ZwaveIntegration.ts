@@ -7,7 +7,15 @@ import type {
   MultiLanguageMessage,
 } from '@gladysassistant/integration-sdk'
 
-import { resolveBroker, sameBroker, TOPIC_SETTINGS, type BrokerSettings } from '../config.ts'
+import {
+  resolveBroker,
+  resolveTopicSettings,
+  sameBroker,
+  sameTopicSettings,
+  TOPIC_SETTINGS,
+  type BrokerSettings,
+  type TopicSettings,
+} from '../config.ts'
 import { DeviceMapper } from '../mapping/DeviceMapper.ts'
 import { countEn, countFr } from '../plural.ts'
 import type {
@@ -79,7 +87,8 @@ export class ZwaveIntegration {
   /** Why the last connection attempt failed, surfaced by the manifest action. */
   private brokerError: MultiLanguageMessage | undefined
   private lifecycle: Promise<void> = Promise.resolve()
-  private readonly topics: Topics = buildTopics(TOPIC_SETTINGS)
+  private topicSettings: TopicSettings = TOPIC_SETTINGS
+  private topics: Topics = buildTopics(TOPIC_SETTINGS)
 
   constructor(gladys: GladysIntegration, logger: Logger) {
     this.gladys = gladys
@@ -178,6 +187,7 @@ export class ZwaveIntegration {
     { force }: { force: boolean },
   ): Promise<void> {
     const broker = resolveBroker(config, this.gladys.selector)
+    const topicSettings = resolveTopicSettings(config)
 
     if (!broker) {
       this.broker = undefined
@@ -186,11 +196,20 @@ export class ZwaveIntegration {
       return
     }
 
-    if (!force && sameBroker(broker, this.broker) && this.client.connected) {
+    // A new Name or Prefix moves the whole topic tree: the subscriptions must
+    // be redone even though the broker connection itself is unchanged.
+    if (
+      !force &&
+      sameBroker(broker, this.broker) &&
+      sameTopicSettings(topicSettings, this.topicSettings) &&
+      this.client.connected
+    ) {
       return
     }
 
     this.broker = broker
+    this.topicSettings = topicSettings
+    this.topics = buildTopics(topicSettings)
     this.brokerError = undefined
     try {
       // Always reopens: `open` closes the previous client first, so repeated

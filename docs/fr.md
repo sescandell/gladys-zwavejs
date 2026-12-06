@@ -17,31 +17,26 @@ commandes Z-Wave.
 
 ## Configurer Z-Wave JS UI
 
-L'intégration attend des topics MQTT nommés d'une façon précise. Ces réglages
-ne sont pas configurables côté Gladys : c'est Z-Wave JS UI qui doit s'aligner.
+L'intégration lit les topics que Z-Wave JS UI publie selon ses réglages MQTT.
+Elle exige très peu de Z-Wave JS UI et laisse le reste intact, pour que les
+autres consommateurs MQTT continuent de fonctionner.
 
 Dans **Settings**, section **MQTT** :
 
-- **Name** : `zwave-js-ui` — sinon le préfixe de certains topics sera erroné ;
-- **Prefix** : `zwave` ;
 - **Host url** / **Port** : votre broker, ainsi que l'utilisateur et le mot de
-  passe s'il les exige.
+  passe s'il les exige ;
+- repérez le **Name** (`zwave-js-ui` par défaut) et le **Prefix** (`zwave` par
+  défaut). Inutile de les modifier : saisissez-les plutôt dans la configuration
+  de l'intégration (voir plus bas) s'ils diffèrent des valeurs par défaut.
 
 ![Section MQTT](./images/zwavejs-ui-mqtt-configuration.jpg)
 
-Puis, section **Gateway**, exactement ces paramètres :
-
-- **Topic type** : `Named topics` ;
-- **Payload type** : `Entire Z-Wave value Object` ;
-- **Send Z-Wave events** : activé ;
-- **Include Node info** : activé ;
-- **Publish node details** : activé ;
-- **Ignore location** et **Ignore status updates** : désactivés.
+Puis, section **Gateway**, vérifiez que **Send Z-Wave events** est activé. Sans
+cela, aucun état d'appareil n'arrivera jusqu'à Gladys. Les autres réglages de
+cette section (type de topic, type de payload, infos de nœud…) ne sont pas
+utilisés par l'intégration : laissez-les tels quels.
 
 ![Section Gateway](./images/zwavejs-ui-gateway-configuration.jpg)
-
-Sans le type de payload et les événements Z-Wave, aucun état d'appareil
-n'arrivera jusqu'à Gladys.
 
 ## Configurer l'intégration
 
@@ -50,7 +45,11 @@ Dans Gladys, ouvrez l'onglet **Configuration** de l'intégration :
 1. **URL du broker MQTT** — par exemple `mqtt://192.168.1.10:1883`.
 2. **Utilisateur / mot de passe MQTT** — à laisser vides pour un broker
    anonyme.
-3. Enregistrez.
+3. **Nom Z-Wave JS UI** et **Préfixe des topics MQTT** — le **Name** et le
+   **Prefix** de la section MQTT de Z-Wave JS UI. Les valeurs par défaut
+   (`zwave-js-ui` et `zwave`) sont celles de Z-Wave JS UI ; ne les changez que
+   si vous les avez changées là-bas.
+4. Enregistrez.
 
 Le bouton **Tester la connexion** vérifie le lien : il indique le broker
 atteint et le nombre de nœuds Z-Wave visibles.
@@ -133,9 +132,10 @@ les fonctionnalités ci-dessus sont créées.
 **Rien n'apparaît dans la Découverte.** Regardez le statut dans l'onglet
 Configuration. S'il indique que le broker est injoignable, l'URL ou les
 identifiants sont erronés. S'il est connecté mais qu'aucun nœud n'apparaît,
-reprenez la section « Configurer Z-Wave JS UI » : le champ **Name** doit valoir
-`zwave-js-ui` et **Prefix** `zwave`, faute de quoi l'intégration écoute des
-topics que personne n'alimente.
+reprenez la section « Configurer Z-Wave JS UI » : le **Nom Z-Wave JS UI** et le
+**Préfixe des topics MQTT** de l'intégration doivent être égaux au **Name** et
+au **Prefix** de Z-Wave JS UI, et **Send Z-Wave events** doit être activé,
+faute de quoi l'intégration écoute des topics que personne n'alimente.
 
 **Un appareil ne se met plus à jour.** Regardez d'abord le badge sur sa carte.
 **Injoignable** signifie que Z-Wave JS UI a déclaré le nœud mort, ou l'a
