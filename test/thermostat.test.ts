@@ -273,3 +273,38 @@ test('the operating state is read-only and cannot be commanded', () => {
     /not commandable/,
   )
 })
+
+// ---------------------------------------------------------------------------
+// Offered modes
+// ---------------------------------------------------------------------------
+
+const modeBounds = (states: Array<{ text: string; value: number }> | undefined) => {
+  const node = structuredClone(thermostat)
+  const mode = Object.values(node.values ?? {}).find(
+    (value) => value.commandClass === 64 && value.propertyName === 'mode',
+  )
+  assert.ok(mode)
+  if (states) mode.states = states
+  const found = mapper
+    .toDiscoveredDevice(node)
+    .features?.find((entry) => entry.external_id === externalId('16:1:thermostat_mode:mode'))
+  assert.ok(found)
+  return [found.min, found.max]
+}
+
+const declared = (...values: number[]) => values.map((value) => ({ text: `mode ${value}`, value }))
+
+test('only the modes the device declares are offered', () => {
+  assert.deepEqual(modeBounds(declared(0, 1)), [0, 1], 'off + heat')
+  assert.deepEqual(modeBounds(declared(0, 1, 11)), [0, 1], 'energy save heat is heating')
+  assert.deepEqual(modeBounds(declared(0, 1, 2)), [0, 2], 'off + heat + cool')
+  assert.deepEqual(modeBounds(declared(0, 1, 2, 3)), [0, 3], 'everything')
+  // Gladys cannot hide Cool below Auto: the bound is a prefix, not a list.
+  assert.deepEqual(modeBounds(declared(0, 1, 3)), [0, 3], 'auto without cool')
+})
+
+test('a device that declares no modes keeps the full range', () => {
+  assert.deepEqual(modeBounds(undefined), [0, 3], 'no states in the dump')
+  assert.deepEqual(modeBounds([]), [0, 3], 'states not populated yet')
+  assert.deepEqual(modeBounds(declared(31)), [0, 3], 'only modes Gladys does not know')
+})

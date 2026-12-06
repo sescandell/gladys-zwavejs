@@ -102,10 +102,12 @@ l'appareil est exact — mais si vous sélectionnez Chauffage depuis Gladys, le
 thermostat quitte le mode économie pour le chauffage normal. La température
 d'économie, elle, reste réglable via sa propre consigne.
 
-Les modes proposés dans l'interface sont Arrêt, Chauffage, Climatisation et
-Automatique. Z-Wave n'indiquant pas de façon fiable les modes réellement
-supportés par un appareil, un thermostat qui ne sait que chauffer affichera
-quand même Climatisation et Automatique, et les ignorera.
+Les modes proposés dans l'interface suivent ce que le thermostat déclare :
+Arrêt et Chauffage sont toujours proposés, Climatisation seulement si
+l'appareil la gère, Automatique seulement s'il gère l'automatique. Gladys ne
+sait limiter la liste que par le haut : un appareil qui gère l'automatique sans
+la climatisation affichera quand même Climatisation. Un thermostat qui n'a pas
+encore déclaré ses modes (non interrogé) se voit proposer les quatre.
 
 ### Modules fil pilote
 

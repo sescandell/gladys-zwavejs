@@ -34,6 +34,12 @@ export interface ZwaveValue {
   readable?: boolean
   writeable?: boolean
   label?: string | null
+  /**
+   * The values a list value accepts, as zwave-js-ui serializes them. For
+   * Thermostat Mode it is the modes the device declared in its Supported Mode
+   * report — empty or absent until the node has been interviewed.
+   */
+  states?: Array<{ text?: string; value?: number }> | null
   /** Command-class specific metadata; `sensorType` refines a sensor category. */
   ccSpecific?: { sensorType?: number; [key: string]: unknown } | null
   /**
