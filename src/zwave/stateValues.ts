@@ -20,7 +20,9 @@ export const BUTTON_STATUS = {
   DOUBLE_CLICK: 2,
   HOLD_CLICK: 5,
   TRIPLE: 18,
+  QUADRUPLE: 19,
   RELEASE: 20,
+  MANY: 21,
 } as const
 
 /** Shutter command values. Note STOP (0) collides with STATE.OFF (0). */

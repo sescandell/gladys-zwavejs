@@ -5,6 +5,7 @@ import {
 } from '@gladysassistant/integration-sdk'
 
 import type { CommandClassModule, FeatureSpec, PropertyVariant } from './types.ts'
+import { isFahrenheit } from './scale.ts'
 import { writeValue } from './types.ts'
 
 /** Setpoint types defined by the Z-Wave Thermostat Setpoint command class. */
@@ -30,7 +31,7 @@ function setpoint(spec: FeatureSpec, zwaveType: number): PropertyVariant {
 /**
  * Bounds and unit are declared, not read from the device: Z-Wave reports them
  * per value, but a feature template is static. 5-40 °C covers domestic
- * thermostats; a device reporting in Fahrenheit would be mislabelled.
+ * thermostats; a Fahrenheit device is handled by `refineCategory` below.
  */
 const temperature = (category: string, type: string): FeatureSpec => ({
   category,
@@ -76,4 +77,13 @@ export const thermostatSetpoint: CommandClassModule = {
       },
     },
   },
+  /**
+   * A setpoint is written back in the unit the device reports it in, so a
+   * Fahrenheit thermostat gets Fahrenheit bounds and unit, and its values are
+   * never converted. Returns a new spec.
+   */
+  refineCategory: (spec, value) =>
+    isFahrenheit(value)
+      ? { ...spec, unit: DEVICE_FEATURE_UNITS.FAHRENHEIT, min: 41, max: 104 }
+      : spec,
 }

@@ -1,7 +1,8 @@
 import { DEVICE_FEATURE_CATEGORIES, DEVICE_FEATURE_TYPES } from '@gladysassistant/integration-sdk'
 
 import { THERMOSTAT_MODE } from '../stateValues.ts'
-import type { CommandClassModule } from './types.ts'
+import type { ZwaveValue } from '../../types/zwave.ts'
+import type { CommandClassModule, FeatureSpec } from './types.ts'
 import { writeValue } from './types.ts'
 
 /** Mode values defined by the Z-Wave Thermostat Mode command class. */
@@ -23,10 +24,49 @@ const ZWAVE_MODE = {
   ENERGY_SAVE_HEAT: 11,
 } as const
 
+/**
+ * Narrows the mode range to what the device declares.
+ *
+ * The Gladys feature model has no list of modes, only `min`/`max`, and the UI
+ * offers Off and Heating always, Cooling when `max` >= 2 and Auto when
+ * `max` >= 3. So only a contiguous prefix can be expressed: a device that
+ * declares Auto keeps all four (Cooling cannot be hidden below it), one with
+ * Cool but no Auto stops at Cooling, anything else stops at Heating.
+ *
+ * Without declared states — a node not interviewed yet, or a dump that carries
+ * none — the full range is kept: that was the behavior before, and hiding a
+ * mode on missing information would take a working one away from the user.
+ * `max` is a feature bound, not part of the external id, so a device already
+ * migrated keeps its feature and its history; only the bound moves.
+ */
+function narrowModes(spec: FeatureSpec, value: ZwaveValue): FeatureSpec {
+  const declared = new Set(
+    (value.states ?? []).flatMap((state) =>
+      typeof state?.value === 'number' ? [state.value] : [],
+    ),
+  )
+  const known = [
+    ZWAVE_MODE.OFF,
+    ZWAVE_MODE.HEAT,
+    ZWAVE_MODE.ENERGY_SAVE_HEAT,
+    ZWAVE_MODE.COOL,
+    ZWAVE_MODE.AUTO,
+  ]
+  if (!known.some((mode) => declared.has(mode))) {
+    return spec
+  }
+  if (declared.has(ZWAVE_MODE.AUTO)) {
+    return spec
+  }
+  const max = declared.has(ZWAVE_MODE.COOL) ? THERMOSTAT_MODE.COOLING : THERMOSTAT_MODE.HEATING
+  return { ...spec, max }
+}
+
 /** Thermostat Mode (0x40) — what the thermostat is asked to do. */
 export const thermostatMode: CommandClassModule = {
   id: 64,
   name: 'thermostat_mode',
+  refineCategory: narrowModes,
   properties: {
     mode: {
       self: {
@@ -39,9 +79,8 @@ export const thermostatMode: CommandClassModule = {
               min: THERMOSTAT_MODE.OFF,
               // The bound is what the Gladys UI uses to decide which modes to
               // offer. Off and Heating are always shown; Cooling and Auto only
-              // up to `max`. A heat-only thermostat will therefore still be
-              // offered Cool and Auto, and simply ignore them — Z-Wave does not
-              // reliably advertise the modes a device supports.
+              // up to `max`. This is the fallback when the device declares no
+              // modes; `narrowModes` lowers it otherwise.
               max: THERMOSTAT_MODE.AUTO,
               read_only: false,
               has_feedback: false,

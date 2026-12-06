@@ -50,6 +50,11 @@ export const centralScene: CommandClassModule = {
                   return BUTTON_STATUS.DOUBLE_CLICK
                 case 4:
                   return BUTTON_STATUS.TRIPLE
+                case 5:
+                  return BUTTON_STATUS.QUADRUPLE
+                // Gladys has no quintuple press: MANY is its "more than that".
+                case 6:
+                  return BUTTON_STATUS.MANY
                 default:
                   return null
               }
