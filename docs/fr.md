@@ -163,9 +163,16 @@ et noms** : votre historique, vos scènes et vos dashboards peuvent donc suivre.
 2. Dans l'onglet **Découverte**, créez les appareils correspondant à ceux que
    vous possédez déjà.
 3. Migrez chaque appareil : l'opération déplace son historique et réécrit les
-   références dans vos scènes et vos dashboards. Tant que l'intégration native
-   n'est pas marquée comme dépréciée dans Gladys, la migration n'a pas encore
-   de bouton — appelez l'API directement, une fois par appareil :
+   références dans vos scènes et vos dashboards. Depuis Gladys 4.86,
+   l'intégration native est marquée comme dépréciée et chacun de ses appareils
+   dispose d'un bouton **Migrer** : cliquez dessus, choisissez l'appareil
+   correspondant créé par cette intégration, puis vérifiez la correspondance
+   des fonctionnalités. Les deux appareils exposent la même liste de
+   fonctionnalités dans le même ordre : la correspondance est donc du un pour
+   un.
+
+   Pour automatiser, la même opération est disponible via l'API, une fois par
+   appareil :
 
    ```
    POST /api/v1/device/<selector-appareil-interne>/migrate
@@ -176,9 +183,6 @@ et noms** : votre historique, vos scènes et vos dashboards peuvent donc suivre.
      }
    }
    ```
-
-   Les deux appareils exposent la même liste de fonctionnalités dans le même
-   ordre : la correspondance est donc du un pour un.
 
 4. Une fois tous les appareils migrés, désactivez l'intégration native.
 

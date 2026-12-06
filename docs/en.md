@@ -149,12 +149,17 @@ replaces it and produces the **same devices, features, categories, units and
 names**, so your history, scenes and dashboards can follow.
 
 1. Install and configure this integration.
-2. In the **Discovery** tab, create the devices matching the ones you already
+2. In the **Discover** tab, create the devices matching the ones you already
    have.
 3. Migrate each device, which moves its history and rewrites the references in
-   your scenes and dashboards. Until the built-in integration is flagged as
-   deprecated in Gladys, the migration has no button yet — call the API
-   directly, once per device:
+   your scenes and dashboards. Since Gladys 4.86 the built-in integration is
+   flagged as deprecated and each of its devices has a **Migrate** button:
+   click it, pick the matching device created by this integration, and check
+   the feature matching. Both devices expose the same feature list in the same
+   order, so the mapping is one-to-one.
+
+   For scripting, the same operation is available through the API, once per
+   device:
 
    ```
    POST /api/v1/device/<internal-device-selector>/migrate
@@ -165,9 +170,6 @@ names**, so your history, scenes and dashboards can follow.
      }
    }
    ```
-
-   Both devices expose the same feature list in the same order, so the mapping
-   is one-to-one.
 
 4. Once every device is migrated, disable the built-in integration.
 
