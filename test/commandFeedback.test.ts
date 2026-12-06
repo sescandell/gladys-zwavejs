@@ -157,3 +157,23 @@ test('an answer to another request is ignored', async () => {
 
   assert.equal(await waiter.reply, undefined)
 })
+
+test('a connection closing while waiting fails the command and applies no sibling state', async () => {
+  const replies = new CommandReplies(1000)
+  const states: PendingState[] = []
+  const dispatcher = new CommandDispatcher({
+    logger: createFakeLogger(),
+    selector: SELECTOR,
+    externalId: (suffix) => `ext:${SELECTOR}:${suffix}`,
+    topics: () => topics,
+    publish: () => {},
+    expectReply: (payload) => replies.expect(payload),
+    pushStates: (pending) => states.push(...pending),
+  })
+
+  const pending = dispatcher.setValue(device, dimmer, 1)
+  replies.clear()
+
+  await assert.rejects(Promise.resolve(pending), /connection to Z-Wave JS UI was closed/)
+  assert.deepEqual(states, [])
+})

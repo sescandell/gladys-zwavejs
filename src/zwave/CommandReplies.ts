@@ -18,8 +18,12 @@ export interface CommandReply {
 interface Pending {
   readonly payload: string
   readonly resolve: (reply: CommandReply | undefined) => void
+  readonly reject: (error: Error) => void
   readonly timer: ReturnType<typeof setTimeout>
 }
+
+export const CONNECTION_CLOSED =
+  'The connection to Z-Wave JS UI was closed before the command was confirmed'
 
 export class CommandReplies {
   private readonly pending: Pending[] = []
@@ -38,12 +42,12 @@ export class CommandReplies {
    */
   expect(payload: string): { reply: Promise<CommandReply | undefined>; cancel: () => void } {
     let entry!: Pending
-    const reply = new Promise<CommandReply | undefined>((resolve) => {
+    const reply = new Promise<CommandReply | undefined>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.remove(entry)
         resolve(undefined)
       }, this.timeoutMs)
-      entry = { payload, resolve, timer }
+      entry = { payload, resolve, reject, timer }
       this.pending.push(entry)
     })
     return {
@@ -70,11 +74,15 @@ export class CommandReplies {
     entry.resolve(message)
   }
 
-  /** Release everything still waiting (connection closed). */
+  /**
+   * Release everything still waiting because the connection is gone. Unlike a
+   * timeout this is a failure: the answer can no longer come, and the command
+   * may never have reached the device.
+   */
   clear(): void {
     for (const entry of this.pending.splice(0)) {
       clearTimeout(entry.timer)
-      entry.resolve(undefined)
+      entry.reject(new Error(CONNECTION_CLOSED))
     }
   }
 

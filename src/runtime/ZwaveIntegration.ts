@@ -31,7 +31,6 @@ const NODE_VALUE_UPDATED_EVENT = 'node_value_updated'
 /** Node events that only say the node status changed — they feed the transport badge. */
 const NODE_STATUS_EVENTS = new Set(['node_dead', 'node_alive', 'node_sleep', 'node_wakeup'])
 
-/** Coalescing window for discovery publications (node event bursts). */
 /**
  * How long a command waits for Z-Wave JS UI's answer. Gladys acks a command
  * within a few seconds, so this stays under it; a node that answers later
@@ -39,6 +38,7 @@ const NODE_STATUS_EVENTS = new Set(['node_dead', 'node_alive', 'node_sleep', 'no
  */
 const COMMAND_REPLY_TIMEOUT_MS = 4000
 
+/** Coalescing window for discovery publications (node event bursts). */
 const DISCOVERY_DEBOUNCE_MS = 500
 
 /**
