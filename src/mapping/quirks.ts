@@ -8,12 +8,15 @@ export interface MappedFeature<T> {
   readonly commandClass: number
   readonly endpoint: number
   readonly propertyName: string
+  /** Gladys category of the feature, once refined; absent where a test does not care. */
+  readonly category?: string
 }
 
 const COMMAND_CLASS = {
   BINARY_SWITCH: 37,
   MULTILEVEL_SWITCH: 38,
   BINARY_SENSOR: 48,
+  NOTIFICATION: 113,
   ALARM_SENSOR: 156,
 } as const
 
@@ -80,5 +83,40 @@ export function applyQuirks<T>(
     }
   }
 
+  // Binary Sensor v2 duplicating a Notification. Many nodes report the same
+  // event through both command classes (a PIR as Notification "Motion sensor
+  // status" AND Binary Sensor "Motion"), so exposing both shows the user two
+  // features for one fact, which can also disagree for a moment. The
+  // Notification is the one that is kept: it is the modern report, and Home
+  // Assistant likewise disables its legacy binary sensors ("phased out").
+  //
+  // The decision is made on what we actually EXPOSE, never on the node merely
+  // supporting the Notification CC: when no Notification feature of that
+  // category is there, the Binary Sensor is the only source and stays.
+  //
+  // The list is explicit on purpose. Water and Tamper are NOT in it: their
+  // Notification is not mapped yet, and the day it is, a general rule would
+  // delete features users already have. `Any` and `General Purpose` are not
+  // either, they exist since 1.9.0. Extending the list is a migration.
+  const notificationCategories = new Set(
+    result.filter((f) => f.commandClass === COMMAND_CLASS.NOTIFICATION).map(categoryKey),
+  )
+  result = result.filter(
+    (f) =>
+      f.commandClass !== COMMAND_CLASS.BINARY_SENSOR ||
+      BINARY_SENSOR_DUPLICATES[clean(f.propertyName)] !== f.category ||
+      !notificationCategories.has(categoryKey(f)),
+  )
+
   return result
+}
+
+const categoryKey = (f: MappedFeature<unknown>): string => `${f.endpoint}:${f.category}`
+
+/** Binary Sensor properties whose Notification counterpart is mapped, with the category both share. */
+const BINARY_SENSOR_DUPLICATES: Readonly<Record<string, string>> = {
+  motion: 'motion-sensor',
+  'door/window': 'opening-sensor',
+  smoke: 'smoke-sensor',
+  co: 'co-sensor',
 }
