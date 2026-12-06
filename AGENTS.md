@@ -28,6 +28,14 @@ declared in the list at the top of that file, **with its reason**, or the test
 fails. Refreshing the fixture to make a test pass destroys the only proof that
 the migration is one-to-one.
 
+**Command tests state decisions.** The golden test compares the features, not
+the commands they send: only the command tests protect those. When a change
+makes an existing one fail, the change is wrong until proven otherwise. Never
+edit the expectation to make it pass, unless a maintainer explicitly decided
+the new behavior, and then write the reason next to it. The case to remember: a
+dimmer's on/off sends `99` (full power) and `restorePrevious` goes back to the
+last level. Sending `255` from on/off makes both features identical.
+
 **Comments say why, not what.** The code is read by people deciding whether a
 rule still applies. A quirk without its reason is a line nobody dares delete.
 
