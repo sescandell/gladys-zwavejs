@@ -75,15 +75,16 @@ test('the initial snapshot populates it without waiting for a report', () => {
   // The whole point: a sleeping sensor may not report for months.
   const states = mapper.snapshot(modernNode())
 
-  assert.deepEqual(
-    states.find((s) => s.featureExternalId.endsWith(':battery:islow')),
-    {
-      featureExternalId: `ext:${SELECTOR}:13:0:battery:islow`,
-      state: 0,
-      sampled: false,
-      event: false,
-    },
-  )
+  const islow = states.find((s) => s.featureExternalId.endsWith(':battery:islow'))
+  // Derived from the level, so it is as old as the level it comes from.
+  const { observedAt, ...rest } = islow ?? {}
+  assert.deepEqual(rest, {
+    featureExternalId: `ext:${SELECTOR}:13:0:battery:islow`,
+    state: 0,
+    sampled: false,
+    event: false,
+  })
+  assert.equal(typeof observedAt, 'number')
 })
 
 test('a node that still reports isLow is left alone', () => {

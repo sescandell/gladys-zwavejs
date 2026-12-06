@@ -115,7 +115,12 @@ export class DeviceMapper {
    * snapshot taken from the last `getNodes` — same code path, so a freshly
    * created device is populated exactly like a running one.
    */
-  convertValue(node: ZwaveNode, value: ZwaveValue, raw: unknown): PendingState[] {
+  convertValue(
+    node: ZwaveNode,
+    value: ZwaveValue,
+    raw: unknown,
+    observedAt?: number,
+  ): PendingState[] {
     const module = getCommandClass(value.commandClassName)
     if (!module) {
       return []
@@ -162,6 +167,7 @@ export class DeviceMapper {
         state,
         sampled: exposed?.sampled === true,
         event: exposed?.event === true,
+        ...(observedAt === undefined ? {} : { observedAt }),
       })
     }
     return states
@@ -172,7 +178,8 @@ export class DeviceMapper {
     return Object.values(node.values ?? {}).flatMap((value) =>
       value.value === undefined || value.value === null
         ? []
-        : this.convertValue(node, value, value.value),
+        : // A snapshot replays what the node said earlier: keep its real date.
+          this.convertValue(node, value, value.value, value.lastUpdate),
     )
   }
 
