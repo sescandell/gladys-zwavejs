@@ -91,6 +91,11 @@ test('the Z-Wave Home Security motion scale maps to idle/motion', () => {
   assert.deepEqual(convert(motion, 8), [
     [externalId('20:0:notification:home_security:motion_sensor_status'), 1],
   ])
+  assert.deepEqual(
+    convert(motion, 7),
+    [[externalId('20:0:notification:home_security:motion_sensor_status'), 1]],
+    '"Motion detection (location provided)" is motion too',
+  )
   assert.deepEqual(convert(motion, 3), [], 'an unmapped notification value publishes nothing')
 })
 
