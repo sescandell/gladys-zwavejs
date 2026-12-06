@@ -4,6 +4,7 @@ import {
   DEVICE_FEATURE_UNITS,
 } from '@gladysassistant/integration-sdk'
 
+import { isFahrenheit, isPercentIlluminance } from './scale.ts'
 import type { CommandClassModule, FeatureSpec, PropertyNode } from './types.ts'
 
 const identity = (raw: unknown): number | null => (typeof raw === 'number' ? raw : null)
@@ -71,5 +72,26 @@ export const multilevelSensor: CommandClassModule = {
       has_feedback: false,
       keep_history: true,
     }),
+  },
+  /**
+   * The unit is a property of the VALUE, not of the property name: a probe can
+   * be set to °F, an illuminance reported in % instead of lux. The template
+   * declares °C and lux; this swaps in what the node actually reports, with
+   * bounds that still make sense in that unit. The raw number is published
+   * as is, so the unit and the figure always agree. Returns a new spec.
+   */
+  refineCategory: (spec, value) => {
+    if (spec.unit === DEVICE_FEATURE_UNITS.CELSIUS && isFahrenheit(value)) {
+      return {
+        ...spec,
+        unit: DEVICE_FEATURE_UNITS.FAHRENHEIT,
+        min: -148,
+        max: 302,
+      }
+    }
+    if (spec.unit === DEVICE_FEATURE_UNITS.LUX && isPercentIlluminance(value)) {
+      return { ...spec, unit: DEVICE_FEATURE_UNITS.PERCENT, max: 100 }
+    }
+    return spec
   },
 }
