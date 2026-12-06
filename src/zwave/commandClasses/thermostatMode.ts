@@ -25,19 +25,30 @@ const ZWAVE_MODE = {
 } as const
 
 /**
- * Narrows the mode range to what the device declares.
+ * Narrows the offered modes to what the device declares in the `states` of its
+ * `mode` value.
  *
- * The Gladys feature model has no list of modes, only `min`/`max`, and the UI
- * offers Off and Heating always, Cooling when `max` >= 2 and Auto when
- * `max` >= 3. So only a contiguous prefix can be expressed: a device that
- * declares Auto keeps all four (Cooling cannot be hidden below it), one with
- * Cool but no Auto stops at Cooling, anything else stops at Heating.
+ * The exact list goes in `supported_options`, which the Gladys UI and HomeKit
+ * read first (from Gladys 5.3.0, our minimum) and which the core upserts
+ * silently on a device that already exists. It is a feature attribute, not
+ * part of the external id, so a migrated device keeps its feature and history.
  *
- * Without declared states — a node not interviewed yet, or a dump that carries
- * none — the full range is kept: that was the behavior before, and hiding a
- * mode on missing information would take a working one away from the user.
- * `max` is a feature bound, not part of the external id, so a device already
- * migrated keeps its feature and its history; only the bound moves.
+ * "Energy Save Heat" counts as Heating: the device reports as heating, and
+ * without that option the UI would show no mode selected. Commanding Heating
+ * writes plain heat (1), so a device that declares ONLY energy save heat and
+ * not heat would be offered a button it ignores — such a device is not
+ * expected, and the command is resolved from the external id alone, without the
+ * node, so it cannot be redirected.
+ *
+ * `max` is also lowered to the highest declared mode. The UI no longer needs
+ * it when options exist, but it stays coherent with them for any reader that
+ * falls back on the range (a core older than the option list, a consumer that
+ * ignores options).
+ *
+ * No declared modes, or none Gladys knows: no options and the full range, as
+ * before. A node can be republished before its interview ends, and a feature
+ * published without `supported_options` leaves the stored ones untouched, so
+ * a partial publication never wipes a good list.
  */
 function narrowModes(spec: FeatureSpec, value: ZwaveValue): FeatureSpec {
   const declared = new Set(
@@ -45,21 +56,28 @@ function narrowModes(spec: FeatureSpec, value: ZwaveValue): FeatureSpec {
       typeof state?.value === 'number' ? [state.value] : [],
     ),
   )
-  const known = [
-    ZWAVE_MODE.OFF,
-    ZWAVE_MODE.HEAT,
-    ZWAVE_MODE.ENERGY_SAVE_HEAT,
-    ZWAVE_MODE.COOL,
-    ZWAVE_MODE.AUTO,
-  ]
-  if (!known.some((mode) => declared.has(mode))) {
+  const offered = [
+    { value: THERMOSTAT_MODE.OFF, label: 'Off', has: declared.has(ZWAVE_MODE.OFF) },
+    {
+      value: THERMOSTAT_MODE.HEATING,
+      label: 'Heating',
+      has: declared.has(ZWAVE_MODE.HEAT) || declared.has(ZWAVE_MODE.ENERGY_SAVE_HEAT),
+    },
+    { value: THERMOSTAT_MODE.COOLING, label: 'Cooling', has: declared.has(ZWAVE_MODE.COOL) },
+    { value: THERMOSTAT_MODE.AUTO, label: 'Auto', has: declared.has(ZWAVE_MODE.AUTO) },
+  ].filter((mode) => mode.has)
+  if (offered.length === 0) {
     return spec
   }
-  if (declared.has(ZWAVE_MODE.AUTO)) {
-    return spec
+  return {
+    ...spec,
+    max: Math.max(...offered.map((mode) => mode.value)),
+    supported_options: offered.map((mode, index) => ({
+      value: mode.value,
+      label: mode.label,
+      sort_order: index,
+    })),
   }
-  const max = declared.has(ZWAVE_MODE.COOL) ? THERMOSTAT_MODE.COOLING : THERMOSTAT_MODE.HEATING
-  return { ...spec, max }
 }
 
 /** Thermostat Mode (0x40) — what the thermostat is asked to do. */
@@ -77,10 +95,9 @@ export const thermostatMode: CommandClassModule = {
               category: DEVICE_FEATURE_CATEGORIES.THERMOSTAT,
               type: DEVICE_FEATURE_TYPES.THERMOSTAT.MODE,
               min: THERMOSTAT_MODE.OFF,
-              // The bound is what the Gladys UI uses to decide which modes to
-              // offer. Off and Heating are always shown; Cooling and Auto only
-              // up to `max`. This is the fallback when the device declares no
-              // modes; `narrowModes` lowers it otherwise.
+              // Full range, used when the device declares no mode: the UI then
+              // offers Off and Heating, plus Cooling and Auto up to `max`.
+              // `narrowModes` replaces it with exact `supported_options`.
               max: THERMOSTAT_MODE.AUTO,
               read_only: false,
               has_feedback: false,
