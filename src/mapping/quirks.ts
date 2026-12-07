@@ -1,3 +1,5 @@
+import { DEVICE_FEATURE_CATEGORIES } from '@gladysassistant/integration-sdk'
+
 import type { ZwaveNode } from '../types/zwave.ts'
 import { productKey } from '../zwave/productKey.ts'
 import { clean } from './clean.ts'
@@ -27,6 +29,14 @@ const ROOT_ENDPOINT = 0
 const PRODUCT_ID = {
   FIBARO_FGMS001: '271-4097-2048',
 } as const
+
+/** Binary Sensor properties whose Notification counterpart is mapped, with the category both share. */
+const BINARY_SENSOR_DUPLICATES: Readonly<Record<string, string>> = {
+  motion: DEVICE_FEATURE_CATEGORIES.MOTION_SENSOR,
+  'door/window': DEVICE_FEATURE_CATEGORIES.OPENING_SENSOR,
+  smoke: DEVICE_FEATURE_CATEGORIES.SMOKE_SENSOR,
+  co: DEVICE_FEATURE_CATEGORIES.CO_SENSOR,
+}
 
 /**
  * Drop the features that would confuse the user, device by device.
@@ -87,8 +97,8 @@ export function applyQuirks<T>(
   // event through both command classes (a PIR as Notification "Motion sensor
   // status" AND Binary Sensor "Motion"), so exposing both shows the user two
   // features for one fact, which can also disagree for a moment. The
-  // Notification is the one that is kept: it is the modern report, and Home
-  // Assistant likewise disables its legacy binary sensors ("phased out").
+  // Notification is the one that is kept: the Z-Wave specification deprecates
+  // Binary Sensor in favor of it.
   //
   // The decision is made on what we actually EXPOSE, never on the node merely
   // supporting the Notification CC: when no Notification feature of that
@@ -112,11 +122,3 @@ export function applyQuirks<T>(
 }
 
 const categoryKey = (f: MappedFeature<unknown>): string => `${f.endpoint}:${f.category}`
-
-/** Binary Sensor properties whose Notification counterpart is mapped, with the category both share. */
-const BINARY_SENSOR_DUPLICATES: Readonly<Record<string, string>> = {
-  motion: 'motion-sensor',
-  'door/window': 'opening-sensor',
-  smoke: 'smoke-sensor',
-  co: 'co-sensor',
-}
