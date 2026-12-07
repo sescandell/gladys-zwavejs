@@ -132,9 +132,9 @@ test('restorePrevious OFF sets 0 and syncs both sibling features', () => {
  *   - "restore previous" means the last brightness, like the physical button.
  *
  * 255 is the Z-Wave value for "last brightness", and what zwave-js sends for
- * `restorePrevious`. Sent from on/off it looks like an improvement (Home
- * Assistant does it), but it makes the two features identical and silently
- * takes full power away from every existing scene.
+ * `restorePrevious`. Sent from on/off it looks like an improvement, but it
+ * makes the two features identical and silently takes full power away from
+ * every existing scene.
  */
 test('a dimmer on/off means full power, and never doubles "restore previous"', () => {
   const RESTORE_LAST_LEVEL = 255
