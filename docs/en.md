@@ -67,21 +67,21 @@ is not blank while waiting for a battery sensor to wake up.
 
 Features are derived from the Z-Wave command classes a node exposes:
 
-| Command class                       | What you get in Gladys                                |
-| ----------------------------------- | ----------------------------------------------------- |
-| Binary Switch                       | on/off switch                                         |
-| Multilevel Switch (dimmer)          | brightness, on/off, "restore previous"                |
-| Multilevel Switch (window covering) | shutter position, open/close/stop                     |
-| Multilevel Switch (pilot wire)      | heater mode: off, frost protection, eco, comfort…     |
-| Binary Sensor / Alarm Sensor        | motion, smoke, CO, CO₂, leak, opening, temperature    |
-| Notification                        | door/window opening, smoke alarm, CO alarm            |
-| Multilevel Sensor                   | temperature, illuminance, power                       |
-| Meter                               | energy, power, voltage, current                       |
-| Central Scene                       | button clicks (single, double, triple, hold, release) |
-| Battery                             | level and low-battery flag                            |
-| Thermostat Mode                     | mode: off, heat, cool, auto                           |
-| Thermostat Setpoint                 | heating, cooling and energy-save setpoints            |
-| Thermostat Operating State          | what it is really doing: idle, heating, cooling       |
+| Command class                       | What you get in Gladys                                     |
+| ----------------------------------- | ---------------------------------------------------------- |
+| Binary Switch                       | on/off switch                                              |
+| Multilevel Switch (dimmer)          | brightness, on/off, "restore previous"                     |
+| Multilevel Switch (window covering) | shutter position, open/close/stop                          |
+| Multilevel Switch (pilot wire)      | heater mode: off, frost protection, eco, comfort…          |
+| Binary Sensor / Alarm Sensor        | motion, smoke, CO, CO₂, leak, opening, tamper, temperature |
+| Notification                        | motion, door/window opening, smoke alarm, CO alarm         |
+| Multilevel Sensor                   | temperature, illuminance, power                            |
+| Meter                               | energy, power, voltage, current                            |
+| Central Scene                       | button clicks (single, double, triple, hold, release)      |
+| Battery                             | level and low-battery flag                                 |
+| Thermostat Mode                     | mode: off, heat, cool, auto                                |
+| Thermostat Setpoint                 | heating, cooling and energy-save setpoints                 |
+| Thermostat Operating State          | what it is really doing: idle, heating, cooling            |
 
 ### Thermostats
 
@@ -157,8 +157,10 @@ names**, so your history, scenes and dashboards can follow.
    your scenes and dashboards. Since Gladys 4.86 the built-in integration is
    flagged as deprecated and each of its devices has a **Migrate** button:
    click it, pick the matching device created by this integration, and check
-   the feature matching. Both devices expose the same feature list in the same
-   order, so the mapping is one-to-one.
+   the feature matching. Every feature of the built-in device has a
+   counterpart, in the same order, so the mapping is one-to-one. The new device
+   can have additional features (sensors the built-in integration ignored):
+   leave those unmatched.
 
    For scripting, the same operation is available through the API, once per
    device:
