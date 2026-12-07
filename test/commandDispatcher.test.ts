@@ -36,6 +36,14 @@ const feature = (externalId: string, category: string) => ({
 })
 const device = { external_id: `ext:${SELECTOR}:6` }
 
+/** What one command on a dimmer feature sends to Z-Wave JS UI. */
+function dimmerPayload(suffix: string, value: number): { args: unknown[] } {
+  const { dispatcher, published } = setup()
+  dispatcher.setValue(device, feature(`6:0:multilevel_switch:${suffix}`, 'switch'), value)
+  assert.equal(published.length, 1)
+  return published[0]?.payload as { args: unknown[] }
+}
+
 test('a binary switch sends a boolean set command', () => {
   const { dispatcher, published } = setup()
 
@@ -115,6 +123,41 @@ test('restorePrevious OFF sets 0 and syncs both sibling features', () => {
       [`ext:${SELECTOR}:6:0:multilevel_switch:currentvalue:position`, 0],
     ],
   )
+})
+
+/**
+ * PRODUCT DECISION, not an implementation detail: a dimmer offers two ways to
+ * turn on, and the user picks one per scene or widget.
+ *   - on/off means full power;
+ *   - "restore previous" means the last brightness, like the physical button.
+ *
+ * 255 is the Z-Wave value for "last brightness", and what zwave-js sends for
+ * `restorePrevious`. Sent from on/off it looks like an improvement, but it
+ * makes the two features identical and silently takes full power away from
+ * every existing scene.
+ */
+test('a dimmer on/off means full power, and never doubles "restore previous"', () => {
+  const RESTORE_LAST_LEVEL = 255
+  const why =
+    'on/off is full power and "restore previous" is the last level: two distinct features by design. ' +
+    'Do not adapt this test to a code change, see "Command tests state decisions" in AGENTS.md.'
+
+  const on = dimmerPayload('currentvalue:state', 1)
+  const restore = dimmerPayload('restoreprevious', 1)
+
+  assert.deepEqual(on.args.slice(1), ['set', [99]], why)
+  assert.deepEqual(
+    restore.args,
+    [{ nodeId: 6, commandClass: 38, endpoint: 0, property: 'restorePrevious' }, true],
+    why,
+  )
+
+  // Over the whole declared range, so a special case cannot slip in either.
+  const levels = [
+    ...[0, 1].map((value) => dimmerPayload('currentvalue:state', value)),
+    ...Array.from({ length: 100 }, (_, value) => dimmerPayload('currentvalue:position', value)),
+  ].map((payload) => (payload.args[2] as number[])[0])
+  assert.equal(levels.includes(RESTORE_LAST_LEVEL), false, why)
 })
 
 test('the shutter variant is chosen by the feature category, not by the node cache', () => {
