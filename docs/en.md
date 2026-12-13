@@ -97,11 +97,10 @@ is doing — but selecting Heating from Gladys switches the thermostat from
 energy-save to plain heating. The energy-save temperature itself stays
 adjustable through its own setpoint.
 
-The modes offered in the UI follow what the thermostat declares: Off and Heat
-are always shown, Cool only if the device supports it, Auto only if it supports
-Auto. Gladys can only limit the list from the top, so a device that supports
-Auto but not Cool still shows Cool. A thermostat that has not declared its
-modes (not interviewed yet) is offered all four.
+The modes offered in the UI are exactly the ones the thermostat declares (Off,
+Heat, Cool, Auto), and the list is kept up to date on devices that already
+exist. "Energy Save Heat" counts as Heat. A thermostat that has not declared
+its modes (not interviewed yet) is offered all four.
 
 ### Pilot wire modules
 

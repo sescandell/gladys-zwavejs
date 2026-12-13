@@ -278,7 +278,7 @@ test('the operating state is read-only and cannot be commanded', () => {
 // Offered modes
 // ---------------------------------------------------------------------------
 
-const modeBounds = (states: Array<{ text: string; value: number }> | undefined) => {
+const modeFeature = (states: Array<{ text: string; value: number }> | undefined) => {
   const node = structuredClone(thermostat)
   const mode = Object.values(node.values ?? {}).find(
     (value) => value.commandClass === 64 && value.propertyName === 'mode',
@@ -289,22 +289,52 @@ const modeBounds = (states: Array<{ text: string; value: number }> | undefined) 
     .toDiscoveredDevice(node)
     .features?.find((entry) => entry.external_id === externalId('16:1:thermostat_mode:mode'))
   assert.ok(found)
-  return [found.min, found.max]
+  return found
 }
+const offeredModes = (states: Array<{ text: string; value: number }> | undefined) =>
+  modeFeature(states).supported_options?.map((option) => option.value)
 
 const declared = (...values: number[]) => values.map((value) => ({ text: `mode ${value}`, value }))
 
-test('only the modes the device declares are offered', () => {
-  assert.deepEqual(modeBounds(declared(0, 1)), [0, 1], 'off + heat')
-  assert.deepEqual(modeBounds(declared(0, 1, 11)), [0, 1], 'energy save heat is heating')
-  assert.deepEqual(modeBounds(declared(0, 1, 2)), [0, 2], 'off + heat + cool')
-  assert.deepEqual(modeBounds(declared(0, 1, 2, 3)), [0, 3], 'everything')
-  // Gladys cannot hide Cool below Auto: the bound is a prefix, not a list.
-  assert.deepEqual(modeBounds(declared(0, 1, 3)), [0, 3], 'auto without cool')
+test('the exact modes the device declares are published as supported options', () => {
+  assert.deepEqual(offeredModes(declared(0, 1)), [0, 1], 'off + heat')
+  assert.deepEqual(offeredModes(declared(0, 1, 2)), [0, 1, 2], 'off + heat + cool')
+  assert.deepEqual(offeredModes(declared(0, 1, 3)), [0, 1, 3], 'auto without cool')
+  assert.deepEqual(offeredModes(declared(0, 1, 2, 3)), [0, 1, 2, 3], 'everything')
+  assert.deepEqual(
+    offeredModes(declared(3, 1, 0)),
+    [0, 1, 3],
+    'in Gladys order, whatever the order declared',
+  )
+  assert.deepEqual(modeFeature(declared(0, 1, 3)).supported_options, [
+    { value: 0, label: 'Off', sort_order: 0 },
+    { value: 1, label: 'Heating', sort_order: 1 },
+    { value: 3, label: 'Auto', sort_order: 2 },
+  ])
 })
 
-test('a device that declares no modes keeps the full range', () => {
-  assert.deepEqual(modeBounds(undefined), [0, 3], 'no states in the dump')
-  assert.deepEqual(modeBounds([]), [0, 3], 'states not populated yet')
-  assert.deepEqual(modeBounds(declared(31)), [0, 3], 'only modes Gladys does not know')
+test('energy save heat is offered as heating, and unknown modes are ignored', () => {
+  assert.deepEqual(offeredModes(declared(0, 11)), [0, 1])
+  assert.deepEqual(offeredModes(declared(0, 1, 11, 31)), [0, 1])
+})
+
+test('the range follows the highest declared mode, for readers that ignore the options', () => {
+  assert.equal(modeFeature(declared(0, 1)).max, 1)
+  assert.equal(modeFeature(declared(0, 1, 2)).max, 2)
+  assert.equal(modeFeature(declared(0, 1, 3)).max, 3)
+})
+
+test('a device that declares no modes publishes no options and keeps the full range', () => {
+  for (const states of [undefined, [], declared(31)]) {
+    const mode = modeFeature(states)
+    assert.equal(mode.supported_options, undefined)
+    assert.deepEqual([mode.min, mode.max], [0, 3])
+  }
+})
+
+test('narrowing the modes never mutates the shared template', () => {
+  modeFeature(declared(0, 1))
+  const plain = modeFeature(undefined)
+  assert.equal(plain.supported_options, undefined)
+  assert.equal(plain.max, 3)
 })
