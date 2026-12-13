@@ -60,12 +60,15 @@ test('Door/Window duplicated by a Notification yields only the Notification', ()
   assert.deepEqual(categories(binary('Door/Window', 10), DOOR_NOTIFICATION), ['opening-sensor@0'])
 })
 
-test('Smoke and CO duplicated by a Notification yield only the Notification', () => {
+test('Smoke, CO and CO2 duplicated by a Notification yield only the Notification', () => {
   assert.deepEqual(categories(binary('Smoke', 2), notification('Smoke Alarm', 'Sensor status')), [
     'smoke-sensor@0',
   ])
   assert.deepEqual(categories(binary('CO', 3), notification('CO Alarm', 'Sensor status')), [
     'co-sensor@0',
+  ])
+  assert.deepEqual(categories(binary('CO2', 4), notification('CO2 Alarm', 'Sensor status')), [
+    'co2-sensor@0',
   ])
 })
 
@@ -77,6 +80,7 @@ test('Water and Tamper duplicated by a Notification yield only the Notification'
 test('a Binary Sensor alone is kept: it is then the only source', () => {
   assert.deepEqual(categories(binary('Motion', 12)), ['motion-sensor@0'])
   assert.deepEqual(categories(binary('Smoke', 2)), ['smoke-sensor@0'])
+  assert.deepEqual(categories(binary('CO2', 4)), ['co2-sensor@0'])
   assert.deepEqual(categories(binary('Water', 6)), ['leak-sensor@0'])
   assert.deepEqual(categories(binary('Tamper', 8)), ['tamper@0'])
 })
@@ -102,12 +106,6 @@ test('Water and Tamper are kept next to a Notification of another category', () 
 test('Any and General Purpose are kept next to a Notification', () => {
   assert.equal(categories(binary('Any', 255), MOTION_NOTIFICATION).length, 2)
   assert.equal(categories(binary('General Purpose', 1), MOTION_NOTIFICATION).length, 2)
-})
-
-test('CO2 is kept next to its Notification, which is not mapped', () => {
-  assert.deepEqual(categories(binary('CO2', 4), notification('CO2 Alarm', 'Sensor status')), [
-    'co2-sensor@0',
-  ])
 })
 
 test('Tilt exposes nothing', () => {

@@ -67,21 +67,21 @@ is not blank while waiting for a battery sensor to wake up.
 
 Features are derived from the Z-Wave command classes a node exposes:
 
-| Command class                       | What you get in Gladys                                                                 |
-| ----------------------------------- | -------------------------------------------------------------------------------------- |
-| Binary Switch                       | on/off switch                                                                          |
-| Multilevel Switch (dimmer)          | brightness, on/off, "restore previous"                                                 |
-| Multilevel Switch (window covering) | shutter position, open/close/stop                                                      |
-| Multilevel Switch (pilot wire)      | heater mode: off, frost protection, eco, comfort…                                      |
-| Binary Sensor / Alarm Sensor        | motion, smoke, CO, CO₂, leak, opening, tamper, temperature                             |
-| Notification                        | motion, door/window opening, smoke alarm, CO alarm, water leak, tamper (cover removed) |
-| Multilevel Sensor                   | temperature, illuminance, power                                                        |
-| Meter                               | energy, power, voltage, current                                                        |
-| Central Scene                       | button clicks (single, double, triple, hold, release)                                  |
-| Battery                             | level and low-battery flag                                                             |
-| Thermostat Mode                     | mode: off, heat, cool, auto                                                            |
-| Thermostat Setpoint                 | heating, cooling and energy-save setpoints                                             |
-| Thermostat Operating State          | what it is really doing: idle, heating, cooling                                        |
+| Command class                       | What you get in Gladys                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Binary Switch                       | on/off switch                                                                                     |
+| Multilevel Switch (dimmer)          | brightness, on/off, "restore previous"                                                            |
+| Multilevel Switch (window covering) | shutter position, open/close/stop                                                                 |
+| Multilevel Switch (pilot wire)      | heater mode: off, frost protection, eco, comfort…                                                 |
+| Binary Sensor / Alarm Sensor        | motion, smoke, CO, CO₂, leak, opening, tamper, temperature                                        |
+| Notification                        | motion, door/window opening, smoke alarm, CO alarm, CO₂ alarm, water leak, tamper (cover removed) |
+| Multilevel Sensor                   | temperature, illuminance, power                                                                   |
+| Meter                               | energy, power, voltage, current                                                                   |
+| Central Scene                       | button clicks (single, double, triple, hold, release)                                             |
+| Battery                             | level and low-battery flag                                                                        |
+| Thermostat Mode                     | mode: off, heat, cool, auto                                                                       |
+| Thermostat Setpoint                 | heating, cooling and energy-save setpoints                                                        |
+| Thermostat Operating State          | what it is really doing: idle, heating, cooling                                                   |
 
 ### Thermostats
 

@@ -20,10 +20,10 @@ const ZWAVE_OPENING = {
 
 /**
  * Notification (0x71) alarm sensor status scale, shared by the Smoke Alarm, CO
- * Alarm and Water Alarm notification types: `0` is idle, `2` is "detected" and
- * `1` is the same alarm from a device that also says where it is. Any other
- * code (unknown or a maintenance event) publishes nothing rather than freezing
- * the feature on a wrong value.
+ * Alarm, CO2 Alarm and Water Alarm notification types: `0` is idle, `2` is
+ * "detected" and `1` is the same alarm from a device that also says where it
+ * is. Any other code (unknown or a maintenance event) publishes nothing rather
+ * than freezing the feature on a wrong value.
  */
 const alarmSensorStatus = (category: string): PropertyVariant => ({
   expose: [
@@ -56,11 +56,11 @@ const alarmSensorStatus = (category: string): PropertyVariant => ({
 })
 
 /**
- * Notification (0x71) — door/window state, motion, tamper, water leak, and the
- * smoke / CO alarm sensor status. The notification catalog is huge: only what
- * a real device reported is mapped, plus the water leak, whose codes come from
- * the zwave-js definitions — a leak detector speaking nothing but Notification
- * would otherwise stay silent in Gladys.
+ * Notification (0x71) — door/window state, motion, tamper, and the smoke / CO /
+ * CO2 / water leak alarm sensor status. The notification catalog is huge: only
+ * what a real device reported is mapped, plus CO2 and the water leak, whose
+ * codes come from the zwave-js definitions — a detector speaking nothing but
+ * Notification would otherwise stay silent in Gladys.
  */
 export const notification: CommandClassModule = {
   id: 113,
@@ -161,6 +161,11 @@ export const notification: CommandClassModule = {
             },
           ],
         },
+      },
+    },
+    co2_alarm: {
+      keys: {
+        sensor_status: alarmSensorStatus(DEVICE_FEATURE_CATEGORIES.CO2_SENSOR),
       },
     },
     water_alarm: {
