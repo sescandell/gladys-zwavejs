@@ -28,7 +28,11 @@ const manifest = JSON.parse(
   version: string
   docker_image: string
   config_schema: ConfigField[]
-  actions: Array<{ key: string; label: Record<string, string>; timeout_seconds?: number }>
+  actions: Array<{
+    key: string
+    label: Record<string, string>
+    timeout_seconds?: number
+  }>
   gladys_version: string
   categories: string[]
   keywords: string[]
@@ -141,4 +145,20 @@ test('keywords need Gladys >= 5.3.0 (older cores reject the field)', () => {
   const major = Number(match[1])
   const minor = Number(match[2])
   assert.ok(major > 5 || (major === 5 && minor >= 3), `got "${manifest.gladys_version}"`)
+})
+
+test('the setup text only asks for the settings the code uses', () => {
+  // The integration reads getNodes and the node events, nothing else: asking
+  // the user to change other Z-Wave JS UI settings risks breaking the other
+  // MQTT consumers that depend on them.
+  const setup = fields.find((field) => field.key === 'zwavejs_ui_setup')
+  for (const text of Object.values(setup?.description ?? {})) {
+    assert.match(text, /Send Z-Wave events/)
+    assert.doesNotMatch(text, /Payload type|Include Node info|Publish node details|Topic type/i)
+  }
+})
+
+test('Name and Prefix default to the Z-Wave JS UI defaults', () => {
+  assert.equal(fields.find((f) => f.key === 'zwave_name')?.default, 'zwave-js-ui')
+  assert.equal(fields.find((f) => f.key === 'mqtt_prefix')?.default, 'zwave')
 })
