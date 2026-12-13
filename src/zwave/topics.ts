@@ -16,6 +16,10 @@ export interface Topics {
   readonly sendCommand: string
   /** Write a value directly (`restorePrevious`...). */
   readonly writeValue: string
+  /** Where Z-Wave JS UI answers `sendCommand` requests (same topic, no `/set`). */
+  readonly sendCommandReply: string
+  /** Where Z-Wave JS UI answers `writeValue` requests. */
+  readonly writeValueReply: string
   /** Root of the node events; the last segment is the event name. */
   readonly nodeEvents: string
   /** What to subscribe to on every connection. */
@@ -32,13 +36,22 @@ export function buildTopics({ prefix, gateway }: TopicSettings): Topics {
     getNodesRequest: `${getNodesResponse}/set`,
     sendCommand: `${client}/api/sendCommand/set`,
     writeValue: `${client}/api/writeValue/set`,
+    sendCommandReply: `${client}/api/sendCommand`,
+    writeValueReply: `${client}/api/writeValue`,
     nodeEvents,
     // The node event branch is taken as a whole rather than topic by topic:
     // zwave-js-ui publishes several lifecycle events there (node_ready,
     // node_added, node_removed, node_value_updated...) and matching the branch
     // survives that list changing. It stays narrow: only this gateway, only
     // node events — not the value tree, which we never read from MQTT.
-    subscriptions: [getNodesResponse, `${nodeEvents}/#`],
+    subscriptions: [
+      getNodesResponse,
+      // The answers carry the request echoed back, which is how a failed
+      // command is told from a successful one.
+      `${client}/api/sendCommand`,
+      `${client}/api/writeValue`,
+      `${nodeEvents}/#`,
+    ],
   }
 }
 
