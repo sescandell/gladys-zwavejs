@@ -62,6 +62,8 @@ interface QueuedState {
    * so neither the requeue nor the degradation may collapse two of them.
    */
   readonly event: boolean
+  /** Real instant of the value (ms), when known: sent as `created_at`. */
+  observedAt: number | undefined
 }
 
 /**
@@ -133,12 +135,15 @@ export class StatePublisher {
       // not both go through.
       this.lastPublished.set(pending.featureExternalId, { state: pending.state, at: now })
 
+      const observedAt = this.observedAt(pending.observedAt, now)
+
       const existingIndex = pending.sampled
         ? this.sampledIndex.get(pending.featureExternalId)
         : undefined
       const existing = existingIndex === undefined ? undefined : this.queue[existingIndex]
       if (existing) {
         existing.state = pending.state
+        existing.observedAt = observedAt
       } else {
         if (pending.sampled) {
           this.sampledIndex.set(pending.featureExternalId, this.queue.length)
@@ -148,6 +153,7 @@ export class StatePublisher {
           state: pending.state,
           sampled: pending.sampled,
           event: pending.event,
+          observedAt,
         })
       }
       queued = true
@@ -202,6 +208,10 @@ export class StatePublisher {
             batch.map((entry) => ({
               device_feature_external_id: entry.featureExternalId,
               state: entry.state,
+              // Only when known: the host stamps a live state itself.
+              ...(entry.observedAt === undefined
+                ? {}
+                : { created_at: new Date(entry.observedAt).toISOString() }),
             })),
           )
           const sentAt = this.now()
@@ -247,6 +257,18 @@ export class StatePublisher {
   reset(): void {
     this.lastPublished.clear()
     this.stopped = false
+  }
+
+  /**
+   * A timestamp is trusted only if it is a plausible past instant. A clock
+   * skew between zwave-js-ui and this container must not date a state in the
+   * future, which the host would store as is.
+   */
+  private observedAt(observedAt: number | undefined, now: number): number | undefined {
+    if (observedAt === undefined || !Number.isFinite(observedAt) || observedAt <= 0) {
+      return undefined
+    }
+    return Math.min(observedAt, now)
   }
 
   private schedule(delay: number = FLUSH_DELAY_MS): void {

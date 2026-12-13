@@ -69,3 +69,25 @@ test('states of features the user never created are not published', async () => 
 
   await integration.stop()
 })
+
+test('a republished value keeps the date zwave-js gave it', async () => {
+  const node = readNode(NODE_ID)
+  const lastUpdate = Date.now() - 24 * 3_600_000
+  for (const value of Object.values(node.values ?? {})) {
+    value.lastUpdate = lastUpdate
+  }
+  const { published, gladys } = createFakeGladys(SELECTOR)
+  const integration = new ZwaveIntegration(gladys, createFakeLogger())
+  const mapper = new DeviceMapper((suffix) => `ext:${SELECTOR}:${suffix}`)
+  integration.onDeviceUpdated(mapper.toDiscoveredDevice(node) as Device)
+
+  await (integration as unknown as NodesHandler).onNodes({ success: true, result: [node] })
+  await delay(400)
+
+  const islow = published.find((state) =>
+    state.device_feature_external_id.endsWith(':battery:islow'),
+  )
+  assert.equal(islow?.created_at, new Date(lastUpdate).toISOString())
+
+  await integration.stop()
+})

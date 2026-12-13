@@ -369,3 +369,47 @@ test('the deduplication window restarts from the last accepted value', async () 
 
   assert.equal(publisher.states.length, 2, 'the window runs from the 22, not from the 21')
 })
+
+test('a replayed state keeps its real date, a live one is left to the host', async () => {
+  const { publisher, clock, states } = setup([SHUTTER, TEMPERATURE])
+  const observedAt = clock.now() - 600_000
+
+  states.push([state(SHUTTER, 40, { observedAt }), state(TEMPERATURE, 21)])
+  await states.flush()
+
+  assert.deepEqual(publisher.states, [
+    {
+      device_feature_external_id: SHUTTER,
+      state: 40,
+      created_at: new Date(observedAt).toISOString(),
+    },
+    { device_feature_external_id: TEMPERATURE, state: 21 },
+  ])
+})
+
+test('a date in the future is not trusted', async () => {
+  const { publisher, clock, states } = setup([SHUTTER])
+
+  states.push([state(SHUTTER, 40, { observedAt: clock.now() + 3_600_000 })])
+  await states.flush()
+
+  assert.equal(publisher.states[0]?.created_at, new Date(clock.now()).toISOString())
+})
+
+test('a coalesced sampled state carries the date of the latest value', async () => {
+  const { publisher, clock, states } = setup([TEMPERATURE])
+  const first = clock.now() - 2000
+  const last = clock.now() - 1000
+
+  states.push([state(TEMPERATURE, 20, { sampled: true, observedAt: first })])
+  states.push([state(TEMPERATURE, 21, { sampled: true, observedAt: last })])
+  await states.flush()
+
+  assert.deepEqual(publisher.states, [
+    {
+      device_feature_external_id: TEMPERATURE,
+      state: 21,
+      created_at: new Date(last).toISOString(),
+    },
+  ])
+})
