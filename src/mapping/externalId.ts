@@ -7,8 +7,9 @@ import { clean } from './clean.ts'
  *   device  : ext:<selector>:<nodeId>
  *   feature : ext:<selector>:<nodeId>:<endpoint>:<cc>:<property>[:<propertyKey>][:<featureName>]
  *
- * They are persisted and are what a device migration matches on, so the
- * structure is frozen: it identifies a feature for the lifetime of a device.
+ * They are persisted and identify a feature for the lifetime of a device, so
+ * the structure is frozen: changing it makes every installed device lose its
+ * features and their history.
  */
 
 /** Segments of a parsed feature external id. */

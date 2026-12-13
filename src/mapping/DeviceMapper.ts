@@ -94,6 +94,7 @@ export class DeviceMapper {
           commandClass: value.commandClass,
           endpoint: value.endpoint ?? 0,
           propertyName: value.propertyName,
+          category: spec.category,
         })
       }
     }

@@ -5,9 +5,8 @@
     "https://github.com/GladysAssistant/Gladys/pull/2730 (validated against a",
     "Heatit Z-TRM6); the value metadata (bounds, units, property keys) comes",
     "from the thermostat values of the real getNodes dump in exampleNodes.json.",
-    "It lives in its own file on purpose: exampleNodes.json is the input of the",
-    "golden test, whose reference output was produced by a service that does",
-    "not know thermostats."
+    "It lives in its own file on purpose: exampleNodes.json, the input of the",
+    "mapping snapshot, stays the dump of a single real network."
   ],
   "id": 16,
   "name": "Thermostat",

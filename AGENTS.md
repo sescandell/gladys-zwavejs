@@ -14,19 +14,21 @@ the code itself.
 
 ## Rules that come before everything else
 
-**External ids are persisted and frozen.** They are what a device migration
-matches on, so changing how one is built renames a feature for every installed
-device — the user loses it and its history. That applies to `externalId.ts`, to
-`clean.ts` (its output goes _inside_ the ids), and to any new feature exposed
-where one already existed. When a Z-Wave source disappears but the feature must
-survive, reuse the old id rather than mint a new one; see _Derived values_.
+**External ids are persisted and frozen.** They are what Gladys identifies a
+feature by, so changing how one is built renames that feature for every
+installed device — the user loses it and its history. That applies to
+`externalId.ts`, to `clean.ts` (its output goes _inside_ the ids), and to any
+new feature exposed where one already existed. When a Z-Wave source disappears
+but the feature must survive, reuse the old id rather than mint a new one; see
+_Derived values_.
 
-**The golden test is never regenerated.** `test/golden.test.ts` maps a real
-`getNodes` dump and compares it, device by device, to the output of the
-internal Gladys service this integration replaces. A deliberate difference is
-declared in the list at the top of that file, **with its reason**, or the test
-fails. Refreshing the fixture to make a test pass destroys the only proof that
-the migration is one-to-one.
+**The mapping snapshot is only updated deliberately.**
+`test/mappingSnapshot.test.ts` maps a real `getNodes` dump and compares the
+result to `test/fixtures/exampleDevices.json`. When it fails, first decide
+whether the change is intended. If it is, run `npm run test:update-snapshots`,
+review the fixture diff line by line and explain it in the pull request. A lost
+feature or a renamed external id in that diff is a regression for installed
+users. Never update it just to make the test pass.
 
 **Comments say why, not what.** The code is read by people deciding whether a
 rule still applies. A quirk without its reason is a line nobody dares delete.
@@ -100,9 +102,10 @@ range of its level is a pilot wire order. Keyed by `productKey(node)`:
 comes from an event and carries no `deviceId`.
 
 Same rule as the quirks: nominative, one entry per product, and only once
-nothing more general can tell the device apart. A product variant changes the
-external ids of that product's features, so it is a migration — declare it in
-the golden test if the product is in the fixture.
+nothing more general can tell the device apart. A product variant can change the
+external ids of that product's features, and users who already have the device
+then lose them — say so in the pull request, whether or not the product is in
+the mapping snapshot.
 
 ### `expose`
 
@@ -330,5 +333,5 @@ Adding support for a device usually means:
 1. add its dump to `test/fixtures/`;
 2. add or extend the command class module;
 3. assert the features it produces, and the states its values convert to;
-4. run the golden test — it must stay green, or the difference is declared with
+4. run the mapping snapshot — it must stay green, or the PR updates it with
    its reason.

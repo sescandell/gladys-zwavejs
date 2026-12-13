@@ -124,7 +124,6 @@ const SENSOR_TYPE_CATEGORIES: Readonly<Record<number, string>> = {
   0x04: DEVICE_FEATURE_CATEGORIES.CO2_SENSOR,
   0x06: DEVICE_FEATURE_CATEGORIES.LEAK_SENSOR,
   0x0a: DEVICE_FEATURE_CATEGORIES.OPENING_SENSOR,
-  0x0b: DEVICE_FEATURE_CATEGORIES.MOTION_SENSOR,
   0x0c: DEVICE_FEATURE_CATEGORIES.MOTION_SENSOR,
 }
 
@@ -138,16 +137,17 @@ export const binarySensor: CommandClassModule = {
   properties: {
     // Binary Sensor v2 names the property after the sensor type (zwave-js
     // BinarySensorType), so each name needs its entry; `refineCategory` then
-    // reads the real nature from `ccSpecific.sensorType`. Heat, Freeze, Aux
-    // and Glass break are left out on purpose: Gladys has no binary category
-    // that fits them, and a wrong category is worse than no feature.
+    // reads the real nature from `ccSpecific.sensorType`. Tilt would map to a
+    // motion sensor, and a window left tilted would then report permanent
+    // motion. Heat, Freeze, Aux and Glass break are left out on purpose:
+    // Gladys has no binary category that fits them, and a wrong category is
+    // worse than no feature.
     any: binaryProperty,
     general_purpose: binaryProperty,
     smoke: binaryProperty,
     co: binaryProperty,
     co2: binaryProperty,
     water: binaryProperty,
-    tilt: binaryProperty,
     motion: binaryProperty,
     'door/window': openingProperty,
     tamper: tamperProperty,

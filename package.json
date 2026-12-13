@@ -12,7 +12,8 @@
     "lint": "oxlint",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "test": "node --test \"test/**/*.test.ts\""
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:update-snapshots": "node --test --test-update-snapshots test/mappingSnapshot.test.ts"
   },
   "dependencies": {
     "@gladysassistant/integration-sdk": "^0.15.0",

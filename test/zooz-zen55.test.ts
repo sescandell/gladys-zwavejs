@@ -11,8 +11,8 @@ import type { ZwaveNode, ZwaveValue } from '../src/types/zwave.ts'
  * `Smoke Alarm` / `CO Alarm`, property key `Sensor status`.
  *
  * Runs against `zooz-zen55Node.json`, rebuilt from a real debug dump — its own
- * fixture because exampleNodes.json feeds the golden test, whose reference
- * output predates this device.
+ * fixture to keep the mapping snapshot, fed by exampleNodes.json, about a
+ * single real network.
  */
 
 const SELECTOR = 'test'
@@ -113,22 +113,30 @@ test('a device with no such configuration value only carries its location', () =
 const convert = (value: ZwaveValue, raw: unknown) =>
   mapper.convertValue(node, value, raw).map((state) => [state.featureExternalId, state.state])
 
-test('the alarm sensor status scale maps 0 to idle and 2 to detected', () => {
+test('the alarm sensor status scale maps 0 to idle, 1 and 2 to detected', () => {
   const smoke = valueOf(113, 'Smoke Alarm', 'Sensor status')
 
   assert.deepEqual(convert(smoke, 0), [
     [externalId('42:0:notification:smoke_alarm:sensor_status'), 0],
   ])
-  assert.deepEqual(convert(smoke, 2), [
-    [externalId('42:0:notification:smoke_alarm:sensor_status'), 1],
-  ])
+  for (const detected of [1, 2]) {
+    assert.deepEqual(
+      convert(smoke, detected),
+      [[externalId('42:0:notification:smoke_alarm:sensor_status'), 1]],
+      `code ${detected}: 1 is "detected (location provided)", an alarm like 2`,
+    )
+  }
   assert.deepEqual(convert(smoke, 3), [], 'an unmapped notification value publishes nothing')
 })
 
 test('the CO alarm maps on its own feature', () => {
   const co = valueOf(113, 'CO Alarm', 'Sensor status')
 
-  assert.deepEqual(convert(co, 2), [[externalId('42:0:notification:co_alarm:sensor_status'), 1]])
+  for (const detected of [1, 2]) {
+    assert.deepEqual(convert(co, detected), [
+      [externalId('42:0:notification:co_alarm:sensor_status'), 1],
+    ])
+  }
 })
 
 test('the raw alarmType / alarmLevel notification values are not mapped', () => {

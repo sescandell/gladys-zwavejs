@@ -111,9 +111,11 @@ npm test            # node --test
 ```
 
 Tests run against real `getNodes` payloads captured from live networks
-(`test/fixtures/`). `test/golden.test.ts` maps the whole dump and compares it to
-a stored reference, so any drift in a category, type, unit, bound, name or
-feature order fails the build.
+(`test/fixtures/`). `test/mappingSnapshot.test.ts` maps a whole network and
+compares it to a stored snapshot, so any drift in a category, type, unit,
+bound, name or feature order fails the build. When the drift is intended,
+`npm run test:update-snapshots` rewrites the snapshot: review its diff and
+explain it in the pull request.
 
 Run it against a local Gladys:
 

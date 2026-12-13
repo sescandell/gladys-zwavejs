@@ -7,8 +7,8 @@
 #      a crash inside the container);
 #   2. oxlint       -> catch real mistakes (undefined vars, dead code, ...);
 #   3. oxfmt        -> consistent formatting (no style debates in reviews);
-#   4. node --test  -> the built-in runner, including the golden test that
-#      asserts the mapping stays identical to the internal Gladys service.
+#   4. node --test  -> the built-in runner, including the mapping snapshot:
+#      any drift fails here, snapshots are only ever updated locally.
 #
 # Runs on Node 26, the version the Docker image ships with (see the Dockerfile),
 # so the check exercises the exact runtime the integration runs on.

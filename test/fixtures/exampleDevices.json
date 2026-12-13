@@ -1,0 +1,602 @@
+[
+  {
+    "name": "Z‐Stick Gen5 USB Controller",
+    "external_id": "ext:test:1",
+    "features": [],
+    "params": [
+      {
+        "name": "location",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "capteur-ouverture",
+    "external_id": "ext:test:2",
+    "features": [
+      {
+        "category": "temperature-sensor",
+        "type": "decimal",
+        "unit": "celsius",
+        "min": -100,
+        "max": 150,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "2-49-0-Air temperature",
+        "external_id": "ext:test:2:0:multilevel_sensor:air_temperature"
+      },
+      {
+        "category": "tamper",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "2-113-0-Home Security-Cover status",
+        "external_id": "ext:test:2:0:notification:home_security:cover_status"
+      },
+      {
+        "category": "opening-sensor",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "2-113-0-Access Control-Door state (simple)",
+        "external_id": "ext:test:2:0:notification:access_control:door_state_simple"
+      },
+      {
+        "category": "battery",
+        "type": "integer",
+        "unit": "percent",
+        "min": 0,
+        "max": 100,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "2-128-0-level",
+        "external_id": "ext:test:2:0:battery:level"
+      },
+      {
+        "category": "battery-low",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "2-128-0-isLow",
+        "external_id": "ext:test:2:0:battery:islow"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": "salon"
+      }
+    ]
+  },
+  {
+    "name": "4 - Fibargroup Motion Sensor FGMS001",
+    "external_id": "ext:test:4",
+    "features": [
+      {
+        "category": "motion-sensor",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "4-48-0-General Purpose",
+        "external_id": "ext:test:4:0:binary_sensor:general_purpose"
+      },
+      {
+        "category": "temperature-sensor",
+        "type": "decimal",
+        "unit": "celsius",
+        "min": -100,
+        "max": 150,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "4-49-0-Air temperature",
+        "external_id": "ext:test:4:0:multilevel_sensor:air_temperature"
+      },
+      {
+        "category": "light-sensor",
+        "type": "decimal",
+        "unit": "lux",
+        "min": 0,
+        "max": 100000,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "4-49-0-Illuminance",
+        "external_id": "ext:test:4:0:multilevel_sensor:illuminance"
+      },
+      {
+        "category": "battery",
+        "type": "integer",
+        "unit": "percent",
+        "min": 0,
+        "max": 100,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "4-128-0-level",
+        "external_id": "ext:test:4:0:battery:level"
+      },
+      {
+        "category": "battery-low",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "4-128-0-isLow",
+        "external_id": "ext:test:4:0:battery:islow"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": "Entrée"
+      }
+    ]
+  },
+  {
+    "name": "Volet Roulant",
+    "external_id": "ext:test:5",
+    "features": [
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "5-91-0-scene-001",
+        "external_id": "ext:test:5:0:central_scene:scene:001"
+      },
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "5-91-0-scene-002",
+        "external_id": "ext:test:5:0:central_scene:scene:002"
+      },
+      {
+        "category": "shutter",
+        "type": "position",
+        "unit": "percent",
+        "min": 0,
+        "max": 99,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "5-38-1-currentValue:position",
+        "external_id": "ext:test:5:1:multilevel_switch:currentvalue:position"
+      },
+      {
+        "category": "shutter",
+        "type": "state",
+        "min": -1,
+        "max": 1,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "5-38-1-currentValue:state",
+        "external_id": "ext:test:5:1:multilevel_switch:currentvalue:state"
+      },
+      {
+        "category": "energy-sensor",
+        "type": "power",
+        "unit": "watt",
+        "min": 0,
+        "max": 1000000,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "5-50-1-value-Electric_W_Consumed",
+        "external_id": "ext:test:5:1:meter:value:electric_w_consumed"
+      },
+      {
+        "category": "energy-sensor",
+        "type": "energy",
+        "unit": "kilowatt-hour",
+        "min": 0,
+        "max": 1000000,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "5-50-1-value-Electric_kWh_Consumed",
+        "external_id": "ext:test:5:1:meter:value:electric_kwh_consumed"
+      },
+      {
+        "category": "shutter",
+        "type": "position",
+        "unit": "percent",
+        "min": 0,
+        "max": 99,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "5-38-2-currentValue:position",
+        "external_id": "ext:test:5:2:multilevel_switch:currentvalue:position"
+      },
+      {
+        "category": "shutter",
+        "type": "state",
+        "min": -1,
+        "max": 1,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "5-38-2-currentValue:state",
+        "external_id": "ext:test:5:2:multilevel_switch:currentvalue:state"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": "salon"
+      }
+    ]
+  },
+  {
+    "name": "inter-01",
+    "external_id": "ext:test:6",
+    "features": [
+      {
+        "category": "switch",
+        "type": "dimmer",
+        "unit": "percent",
+        "min": 0,
+        "max": 99,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "6-38-0-currentValue:position",
+        "external_id": "ext:test:6:0:multilevel_switch:currentvalue:position"
+      },
+      {
+        "category": "switch",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "6-38-0-currentValue:state",
+        "external_id": "ext:test:6:0:multilevel_switch:currentvalue:state"
+      },
+      {
+        "category": "switch",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "6-38-0-restorePrevious",
+        "external_id": "ext:test:6:0:multilevel_switch:restoreprevious"
+      },
+      {
+        "category": "energy-sensor",
+        "type": "energy",
+        "unit": "kilowatt-hour",
+        "min": 0,
+        "max": 1000000,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "6-50-0-value-Electric_kWh_Consumed",
+        "external_id": "ext:test:6:0:meter:value:electric_kwh_consumed"
+      },
+      {
+        "category": "energy-sensor",
+        "type": "power",
+        "unit": "watt",
+        "min": 0,
+        "max": 1000000,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "6-50-0-value-Electric_W_Consumed",
+        "external_id": "ext:test:6:0:meter:value:electric_w_consumed"
+      },
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "6-91-0-scene-001",
+        "external_id": "ext:test:6:0:central_scene:scene:001"
+      },
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "6-91-0-scene-002",
+        "external_id": "ext:test:6:0:central_scene:scene:002"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "name": "Radiateur",
+    "external_id": "ext:test:8",
+    "features": [
+      {
+        "category": "heater",
+        "type": "pilot-wire-mode",
+        "min": 0,
+        "max": 5,
+        "read_only": false,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "8-38-0-currentValue",
+        "external_id": "ext:test:8:0:multilevel_switch:currentvalue"
+      },
+      {
+        "category": "temperature-sensor",
+        "type": "decimal",
+        "unit": "celsius",
+        "min": -100,
+        "max": 150,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "8-49-0-Air temperature",
+        "external_id": "ext:test:8:0:multilevel_sensor:air_temperature"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": "Bureau"
+      }
+    ]
+  },
+  {
+    "name": "SceneController",
+    "external_id": "ext:test:9",
+    "features": [
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "9-91-0-scene-001",
+        "external_id": "ext:test:9:0:central_scene:scene:001"
+      },
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "9-91-0-scene-002",
+        "external_id": "ext:test:9:0:central_scene:scene:002"
+      },
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "9-91-0-scene-003",
+        "external_id": "ext:test:9:0:central_scene:scene:003"
+      },
+      {
+        "category": "button",
+        "type": "click",
+        "min": 0,
+        "max": 84,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": false,
+        "name": "9-91-0-scene-004",
+        "external_id": "ext:test:9:0:central_scene:scene:004"
+      },
+      {
+        "category": "battery-low",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "9-128-0-isLow",
+        "external_id": "ext:test:9:0:battery:islow"
+      },
+      {
+        "category": "battery",
+        "type": "integer",
+        "unit": "percent",
+        "min": 0,
+        "max": 100,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "9-128-0-level",
+        "external_id": "ext:test:9:0:battery:level"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": "Loc1"
+      }
+    ]
+  },
+  {
+    "name": "41 - Fibargroup Motion Sensor FGMS001",
+    "external_id": "ext:test:41",
+    "features": [
+      {
+        "category": "motion-sensor",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "41-48-0-Any",
+        "external_id": "ext:test:41:0:binary_sensor:any"
+      },
+      {
+        "category": "temperature-sensor",
+        "type": "decimal",
+        "unit": "celsius",
+        "min": -100,
+        "max": 150,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "41-49-0-Air temperature",
+        "external_id": "ext:test:41:0:multilevel_sensor:air_temperature"
+      },
+      {
+        "category": "light-sensor",
+        "type": "decimal",
+        "unit": "lux",
+        "min": 0,
+        "max": 100000,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "41-49-0-Illuminance",
+        "external_id": "ext:test:41:0:multilevel_sensor:illuminance"
+      },
+      {
+        "category": "battery",
+        "type": "integer",
+        "unit": "percent",
+        "min": 0,
+        "max": 100,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "41-128-0-level",
+        "external_id": "ext:test:41:0:battery:level"
+      },
+      {
+        "category": "battery-low",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "41-128-0-isLow",
+        "external_id": "ext:test:41:0:battery:islow"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": "Salon"
+      }
+    ]
+  },
+  {
+    "name": "50 - Fibargroup Motion Sensor FGMS001",
+    "external_id": "ext:test:50",
+    "features": [
+      {
+        "category": "motion-sensor",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "50-48-0-General Purpose",
+        "external_id": "ext:test:50:0:binary_sensor:general_purpose"
+      },
+      {
+        "category": "temperature-sensor",
+        "type": "decimal",
+        "unit": "celsius",
+        "min": -100,
+        "max": 150,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "50-49-0-Air temperature",
+        "external_id": "ext:test:50:0:multilevel_sensor:air_temperature"
+      },
+      {
+        "category": "light-sensor",
+        "type": "decimal",
+        "unit": "lux",
+        "min": 0,
+        "max": 100000,
+        "read_only": true,
+        "has_feedback": false,
+        "keep_history": true,
+        "name": "50-49-0-Illuminance",
+        "external_id": "ext:test:50:0:multilevel_sensor:illuminance"
+      },
+      {
+        "category": "battery",
+        "type": "integer",
+        "unit": "percent",
+        "min": 0,
+        "max": 100,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "50-128-0-level",
+        "external_id": "ext:test:50:0:battery:level"
+      },
+      {
+        "category": "battery-low",
+        "type": "binary",
+        "min": 0,
+        "max": 1,
+        "read_only": true,
+        "has_feedback": true,
+        "keep_history": true,
+        "name": "50-128-0-isLow",
+        "external_id": "ext:test:50:0:battery:islow"
+      }
+    ],
+    "params": [
+      {
+        "name": "location",
+        "value": "1er étage"
+      }
+    ]
+  }
+]

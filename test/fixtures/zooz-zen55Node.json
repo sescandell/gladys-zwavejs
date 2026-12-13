@@ -4,9 +4,8 @@
     "Rebuilt from a user's debug dump shared on the Gladys forum:",
     "https://community.gladysassistant.com/t/device-support-request-zooz-zen55lr-dc-signal-sensor-relay-smoke-co-zwave-js-ui-integration/10742",
     "https://raw.githubusercontent.com/itsalljustaride/zooz-zen55-debug/refs/heads/main/zooz-zen55-debug.txt",
-    "It lives in its own file on purpose: exampleNodes.json is the input of the",
-    "golden test, whose reference output was produced by a service that does",
-    "not carry this device.",
+    "It lives in its own file on purpose: exampleNodes.json, the input of the",
+    "mapping snapshot, stays the dump of a single real network.",
     "The relay (Binary Switch) is absent from the dump: the user enabled it via",
     "configuration parameter 8 but the Z-Wave interview was not refreshed."
   ],
