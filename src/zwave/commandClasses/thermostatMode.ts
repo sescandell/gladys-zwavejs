@@ -31,7 +31,7 @@ const ZWAVE_MODE = {
  * The exact list goes in `supported_options`, which the Gladys UI and HomeKit
  * read first (from Gladys 5.3.0, our minimum) and which the core upserts
  * silently on a device that already exists. It is a feature attribute, not
- * part of the external id, so a migrated device keeps its feature and history.
+ * part of the external id, so an installed device keeps its feature and history.
  *
  * "Energy Save Heat" counts as Heating: the device reports as heating, and
  * without that option the UI would show no mode selected. Commanding Heating
