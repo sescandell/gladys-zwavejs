@@ -36,6 +36,8 @@ const BINARY_SENSOR_DUPLICATES: Readonly<Record<string, string>> = {
   'door/window': DEVICE_FEATURE_CATEGORIES.OPENING_SENSOR,
   smoke: DEVICE_FEATURE_CATEGORIES.SMOKE_SENSOR,
   co: DEVICE_FEATURE_CATEGORIES.CO_SENSOR,
+  water: DEVICE_FEATURE_CATEGORIES.LEAK_SENSOR,
+  tamper: DEVICE_FEATURE_CATEGORIES.TAMPER,
 }
 
 /**
@@ -104,10 +106,10 @@ export function applyQuirks<T>(
   // supporting the Notification CC: when no Notification feature of that
   // category is there, the Binary Sensor is the only source and stays.
   //
-  // The list is explicit on purpose. Water and Tamper are NOT in it: their
-  // Notification is not mapped yet, and the day it is, a general rule would
-  // delete features users already have. `Any` and `General Purpose` are not
-  // either, they exist since 1.9.0. Extending the list is a migration.
+  // The list is explicit on purpose. CO2 is NOT in it: its Notification is not
+  // mapped, and the day it is, a general rule would delete a feature users
+  // already have. `Any` and `General Purpose` are not either, they exist since
+  // 1.9.0. Extending the list is a migration.
   const notificationCategories = new Set(
     result.filter((f) => f.commandClass === COMMAND_CLASS.NOTIFICATION).map(categoryKey),
   )

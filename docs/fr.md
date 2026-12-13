@@ -72,21 +72,21 @@ quelque chose.
 Les fonctionnalités sont déduites des command classes Z-Wave exposées par le
 nœud :
 
-| Command class                  | Ce que vous obtenez dans Gladys                                    |
-| ------------------------------ | ------------------------------------------------------------------ |
-| Binary Switch                  | interrupteur on/off                                                |
-| Multilevel Switch (variateur)  | luminosité, on/off, « restaurer l'état précédent »                 |
-| Multilevel Switch (volet)      | position du volet, ouvrir/fermer/stop                              |
-| Multilevel Switch (fil pilote) | mode de chauffage : arrêt, hors-gel, éco, confort…                 |
-| Binary Sensor / Alarm Sensor   | mouvement, fumée, CO, CO₂, fuite, ouverture, sabotage, température |
-| Notification                   | mouvement, ouverture de porte/fenêtre, alarme fumée, alarme CO     |
-| Multilevel Sensor              | température, luminosité, puissance                                 |
-| Meter                          | énergie, puissance, tension, courant                               |
-| Central Scene                  | appuis de bouton (simple, double, triple, maintenu, relâché)       |
-| Battery                        | niveau et indicateur de batterie faible                            |
-| Thermostat Mode                | mode : arrêt, chauffage, climatisation, automatique                |
-| Thermostat Setpoint            | consignes de chauffage, de climatisation et d'économie             |
-| Thermostat Operating State     | état réel : au repos, en chauffe, en refroidissement               |
+| Command class                  | Ce que vous obtenez dans Gladys                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Binary Switch                  | interrupteur on/off                                                                                  |
+| Multilevel Switch (variateur)  | luminosité, on/off, « restaurer l'état précédent »                                                   |
+| Multilevel Switch (volet)      | position du volet, ouvrir/fermer/stop                                                                |
+| Multilevel Switch (fil pilote) | mode de chauffage : arrêt, hors-gel, éco, confort…                                                   |
+| Binary Sensor / Alarm Sensor   | mouvement, fumée, CO, CO₂, fuite, ouverture, sabotage, température                                   |
+| Notification                   | mouvement, ouverture de porte/fenêtre, alarme fumée, alarme CO, fuite d'eau, sabotage (capot retiré) |
+| Multilevel Sensor              | température, luminosité, puissance                                                                   |
+| Meter                          | énergie, puissance, tension, courant                                                                 |
+| Central Scene                  | appuis de bouton (simple, double, triple, maintenu, relâché)                                         |
+| Battery                        | niveau et indicateur de batterie faible                                                              |
+| Thermostat Mode                | mode : arrêt, chauffage, climatisation, automatique                                                  |
+| Thermostat Setpoint            | consignes de chauffage, de climatisation et d'économie                                               |
+| Thermostat Operating State     | état réel : au repos, en chauffe, en refroidissement                                                 |
 
 ### Thermostats
 

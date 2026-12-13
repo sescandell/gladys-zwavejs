@@ -8,18 +8,27 @@ const ZWAVE_MOTION = {
   MOTION_DETECTION: 8,
 }
 
+const ZWAVE_COVER = {
+  IDLE: 0,
+  REMOVED: 3,
+}
+
 const ZWAVE_OPENING = {
   OPENED: 22,
   CLOSED: 23,
 }
 
 /**
- * Notification (0x71) alarm sensor status scale, shared by the Smoke Alarm and
- * CO Alarm notification types: `0` is idle, `2` is "detected". Any other code
+ * Notification (0x71) alarm sensor status scale, shared by the Smoke Alarm, CO
+ * Alarm and Water Alarm notification types: `0` is idle, `2` is "detected", and
+ * `detectedCodes` lists every code read as an alarm. Any other code
  * (unknown or a maintenance event) publishes nothing rather than freezing the
  * feature on a wrong value.
  */
-const alarmSensorStatus = (category: string): PropertyVariant => ({
+const alarmSensorStatus = (
+  category: string,
+  detectedCodes: readonly number[] = [2],
+): PropertyVariant => ({
   expose: [
     {
       name: '',
@@ -40,7 +49,7 @@ const alarmSensorStatus = (category: string): PropertyVariant => ({
         if (raw === 0) {
           return STATE.OFF
         }
-        if (raw === 2) {
+        if (typeof raw === 'number' && detectedCodes.includes(raw)) {
           return STATE.ON
         }
         return null
@@ -50,9 +59,11 @@ const alarmSensorStatus = (category: string): PropertyVariant => ({
 })
 
 /**
- * Notification (0x71) — door/window state, motion, and the smoke / CO alarm
- * sensor status; the notification catalog is huge, only what a real device
- * reported is mapped.
+ * Notification (0x71) — door/window state, motion, tamper, water leak, and the
+ * smoke / CO alarm sensor status. The notification catalog is huge: only what
+ * a real device reported is mapped, plus the water leak, whose codes come from
+ * the zwave-js definitions — a leak detector speaking nothing but Notification
+ * would otherwise stay silent in Gladys.
  */
 export const notification: CommandClassModule = {
   id: 113,
@@ -93,6 +104,37 @@ export const notification: CommandClassModule = {
     },
     home_security: {
       keys: {
+        // Only the cover: "Tampering, product moved" is an event with no return
+        // to idle, so the feature would stay in alarm forever.
+        cover_status: {
+          expose: [
+            {
+              name: '',
+              spec: {
+                category: DEVICE_FEATURE_CATEGORIES.TAMPER,
+                type: DEVICE_FEATURE_TYPES.TAMPER.BINARY,
+                min: 0,
+                max: 1,
+                read_only: true,
+                has_feedback: true,
+                keep_history: true,
+              },
+            },
+          ],
+          fromZwave: [
+            {
+              convert: (raw) => {
+                if (raw === ZWAVE_COVER.IDLE) {
+                  return STATE.OFF
+                }
+                if (raw === ZWAVE_COVER.REMOVED) {
+                  return STATE.ON
+                }
+                return null
+              },
+            },
+          ],
+        },
         motion_sensor_status: {
           expose: [
             {
@@ -122,6 +164,12 @@ export const notification: CommandClassModule = {
             },
           ],
         },
+      },
+    },
+    water_alarm: {
+      keys: {
+        // 1 is the same leak, from a device that also says where it is.
+        sensor_status: alarmSensorStatus(DEVICE_FEATURE_CATEGORIES.LEAK_SENSOR, [1, 2]),
       },
     },
     // Smoke & CO bridges such as the Zooz ZEN55 report the wired detector state

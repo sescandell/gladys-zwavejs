@@ -110,6 +110,35 @@ const INTENTIONAL_DEVICE_DIVERGENCES: Array<{
       ],
     }),
   },
+  {
+    reason:
+      'Node 2 reports its cover being removed (Notification Home Security / Cover ' +
+      'status), which the internal service ignored. It is now a tamper feature, ' +
+      'added to the ones it already had: nothing is renamed or removed.',
+    applies: (device) => device.external_id === 'zwavejs-ui:2',
+    override: (normalized) => ({
+      features: normalized.features.flatMap((feature) =>
+        // Features follow the order of the node values: the cover comes right
+        // before the door state.
+        String(feature.external_id).endsWith(':access_control:door_state_simple')
+          ? [
+              {
+                category: 'tamper',
+                type: 'binary',
+                min: 0,
+                max: 1,
+                read_only: true,
+                has_feedback: true,
+                keep_history: true,
+                name: '2-113-0-Home Security-Cover status',
+                external_id: `ext:${SELECTOR}:2:0:notification:home_security:cover_status`,
+              },
+              feature,
+            ]
+          : [feature],
+      ),
+    }),
+  },
 ]
 
 const INTENTIONAL_DIVERGENCES: Array<{

@@ -44,10 +44,15 @@ const feature = (suffix: string) => {
 // Discovery
 // ---------------------------------------------------------------------------
 
-test('a motion sensor is discovered with its motion feature, and nothing for the unmapped notifications', () => {
+test('a motion sensor is discovered with its motion and tamper features, and nothing for the unmapped notifications', () => {
   assert.deepEqual(
     features().map((entry) => entry.external_id.replace(`ext:${SELECTOR}:20:0:`, '')),
-    ['notification:home_security:motion_sensor_status', 'battery:islow', 'battery:level'],
+    [
+      'notification:home_security:cover_status',
+      'notification:home_security:motion_sensor_status',
+      'battery:islow',
+      'battery:level',
+    ],
   )
 })
 
@@ -94,11 +99,18 @@ test('the Z-Wave Home Security motion scale maps to idle/motion', () => {
   assert.deepEqual(convert(motion, 3), [], 'an unmapped notification value publishes nothing')
 })
 
-test('the Cover status notification of the same Home Security type is not mapped', () => {
+// This notification used to be ignored on purpose. It is mapped since the
+// Binary Sensor "Tamper" is: both report the same fact, and shipping them in the
+// same release is what lets the duplicate be hidden without a migration.
+test('the Cover status notification of the same Home Security type is a tamper sensor', () => {
   const cover = valueOf(113, 'Home Security', 'Cover status')
+  const id = '20:0:notification:home_security:cover_status'
 
-  assert.deepEqual(convert(cover, 0), [])
-  assert.deepEqual(convert(cover, 3), [])
+  assert.deepEqual([feature(id).category, feature(id).type], ['tamper', 'binary'])
+  assert.equal(feature(id).read_only, true)
+  assert.deepEqual(convert(cover, 0), [[externalId(id), 0]])
+  assert.deepEqual(convert(cover, 3), [[externalId(id), 1]])
+  assert.deepEqual(convert(cover, 9), [], '"product moved" never returns to idle')
 })
 
 test('the motion feature is neither sampled nor an event', () => {
