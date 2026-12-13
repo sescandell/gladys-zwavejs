@@ -28,7 +28,7 @@ declared in the list at the top of that file, **with its reason**, or the test
 fails. Refreshing the fixture to make a test pass destroys the only proof that
 the migration is one-to-one.
 
-**Command tests state decisions.** The golden test compares the features, not
+**Command tests state decisions.** The mapping snapshot covers the features, not
 the commands they send: only the command tests protect those. When a change
 makes an existing one fail, the change is wrong until proven otherwise. Never
 edit the expectation to make it pass, unless a maintainer explicitly decided
