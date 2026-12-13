@@ -7,8 +7,8 @@ import { parseFeatureId, featureSuffix } from '../src/mapping/externalId.ts'
 import type { ZwaveNode, ZwaveValue } from '../src/types/zwave.ts'
 
 /**
- * The other half of the ISO-functional guarantee: the golden test covers what
- * is discovered, this one covers what is read back from the network.
+ * The other half of the mapping snapshot: that one covers what is discovered,
+ * this one covers what is read back from the network.
  */
 
 const SELECTOR = 'test'

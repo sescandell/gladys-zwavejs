@@ -17,7 +17,8 @@ import { createFakeLogger } from './helpers/fakes.ts'
  *
  * Runs against `qubino-zmnhjdNode.json`, a real ZMNHJD export from Z-Wave JS
  * UI, sitting in eco (level 30) with no temperature probe wired (-999.9). Its
- * own fixture because exampleNodes.json feeds the golden test.
+ * own fixture to keep the mapping snapshot, fed by exampleNodes.json, about a
+ * single real network.
  */
 
 const SELECTOR = 'test'

@@ -2,9 +2,8 @@
   "_comment": [
     "A Z-Wave motion sensor node (Zipato ZP3102), as zwave-js-ui publishes it.",
     "Values come from a real getNodes dump of the device.",
-    "It lives in its own file on purpose: exampleNodes.json is the input of the",
-    "golden test, whose reference output was produced by a service that does",
-    "not carry this device."
+    "It lives in its own file on purpose: exampleNodes.json, the input of the",
+    "mapping snapshot, stays the dump of a single real network."
   ],
   "id": 20,
   "name": "Presence Garage",

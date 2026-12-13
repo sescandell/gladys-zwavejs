@@ -109,7 +109,8 @@ export function applyQuirks<T>(
   //
   // The list is explicit on purpose. `Any` and `General Purpose` are NOT in it:
   // they exist since 1.9.0, and a general rule would delete features users
-  // already have. For the same reason, extending the list is a migration.
+  // already have. Extending the list to a property already exposed would do
+  // the same.
   const notificationCategories = new Set(
     result.filter((f) => f.commandClass === COMMAND_CLASS.NOTIFICATION).map(categoryKey),
   )

@@ -45,7 +45,7 @@ test('a node that no longer reports isLow still exposes battery-low', () => {
 })
 
 test('the derived feature keeps the historical external id', () => {
-  // This is what a device migration matches on: reusing it is the difference
+  // This is what identifies an installed feature: reusing it is the difference
   // between a user keeping their feature and its history, and watching one
   // vanish while an unrelated one appears.
   const low = battery(modernNode()).find((f) => f.category === 'battery-low')

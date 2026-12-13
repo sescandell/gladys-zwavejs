@@ -51,9 +51,9 @@ export function reportsIsLow(node: ZwaveNode): boolean {
  * They are synthetic: they carry no value of their own (the level feeds the
  * feature) and exist only so discovery keeps producing the SAME external id,
  * `…:<endpoint>:battery:islow`. That matters more than it looks — the external
- * id is what a device migration matches on, so reusing it means a user who
- * already migrated keeps their feature and its history instead of watching one
- * disappear and an unrelated one take its place.
+ * id is what identifies an installed feature, so reusing it means the user
+ * keeps it and its history instead of watching one disappear and an unrelated
+ * one take its place.
  */
 export function derivedBatteryValues(node: ZwaveNode): ZwaveValue[] {
   if (reportsIsLow(node)) {

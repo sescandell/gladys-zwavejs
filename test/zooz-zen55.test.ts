@@ -11,8 +11,8 @@ import type { ZwaveNode, ZwaveValue } from '../src/types/zwave.ts'
  * `Smoke Alarm` / `CO Alarm`, property key `Sensor status`.
  *
  * Runs against `zooz-zen55Node.json`, rebuilt from a real debug dump — its own
- * fixture because exampleNodes.json feeds the golden test, whose reference
- * output predates this device.
+ * fixture to keep the mapping snapshot, fed by exampleNodes.json, about a
+ * single real network.
  */
 
 const SELECTOR = 'test'

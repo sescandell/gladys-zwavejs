@@ -10,8 +10,8 @@ import type { ZwaveNode, ZwaveValue } from '../src/types/zwave.ts'
  * detector exposed by PIR sensors such as the Zipato ZP3102.
  *
  * Runs against `motionSensorNode.json`, built from a real getNodes dump of
- * that device — it lives in its own fixture because exampleNodes.json feeds
- * the golden test, whose reference output predates this device.
+ * that device — it lives in its own fixture to keep the mapping snapshot, fed
+ * by exampleNodes.json, about a single real network.
  */
 
 const SELECTOR = 'test'
@@ -101,7 +101,8 @@ test('the Z-Wave Home Security motion scale maps to idle/motion', () => {
 
 // This notification used to be ignored on purpose. It is mapped since the
 // Binary Sensor "Tamper" is: both report the same fact, and shipping them in the
-// same release is what lets the duplicate be hidden without a migration.
+// same release is what lets the duplicate be hidden without taking away a
+// feature users already have.
 test('the Cover status notification of the same Home Security type is a tamper sensor', () => {
   const cover = valueOf(113, 'Home Security', 'Cover status')
   const id = '20:0:notification:home_security:cover_status'
