@@ -20,15 +20,12 @@ const ZWAVE_OPENING = {
 
 /**
  * Notification (0x71) alarm sensor status scale, shared by the Smoke Alarm, CO
- * Alarm and Water Alarm notification types: `0` is idle, `2` is "detected", and
- * `detectedCodes` lists every code read as an alarm. Any other code
- * (unknown or a maintenance event) publishes nothing rather than freezing the
- * feature on a wrong value.
+ * Alarm and Water Alarm notification types: `0` is idle, `2` is "detected" and
+ * `1` is the same alarm from a device that also says where it is. Any other
+ * code (unknown or a maintenance event) publishes nothing rather than freezing
+ * the feature on a wrong value.
  */
-const alarmSensorStatus = (
-  category: string,
-  detectedCodes: readonly number[] = [2],
-): PropertyVariant => ({
+const alarmSensorStatus = (category: string): PropertyVariant => ({
   expose: [
     {
       name: '',
@@ -49,7 +46,7 @@ const alarmSensorStatus = (
         if (raw === 0) {
           return STATE.OFF
         }
-        if (typeof raw === 'number' && detectedCodes.includes(raw)) {
+        if (raw === 1 || raw === 2) {
           return STATE.ON
         }
         return null
@@ -168,8 +165,7 @@ export const notification: CommandClassModule = {
     },
     water_alarm: {
       keys: {
-        // 1 is the same leak, from a device that also says where it is.
-        sensor_status: alarmSensorStatus(DEVICE_FEATURE_CATEGORIES.LEAK_SENSOR, [1, 2]),
+        sensor_status: alarmSensorStatus(DEVICE_FEATURE_CATEGORIES.LEAK_SENSOR),
       },
     },
     // Smoke & CO bridges such as the Zooz ZEN55 report the wired detector state
