@@ -301,7 +301,8 @@ writing a module is choosing `sampled` and `event` correctly (see _`expose`_
 above): those two flags are the only thing the publisher knows about the nature
 of a feature.
 
-Note also that a full `getNodes` republishes the states of known devices. A
+Note also that a full `getNodes` republishes the states of known devices,
+`event` features excepted: an old button press must not trigger scenes again. A
 value that never changes is only reported at interview time, so without that, a
 feature added to an **already existing** device would stay empty until the node
 happened to change — months, on a sleeping sensor.

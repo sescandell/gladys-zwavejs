@@ -170,6 +170,21 @@ test('the initial snapshot reads the current values of the last getNodes', () =>
   )
 })
 
+test('a cached button press is not replayed by the snapshot', () => {
+  // The dumps hold no scene value: zwave-js normally forgets it after the
+  // press. Set one by hand, as a version that keeps it would report it.
+  const controller = structuredClone(node(9))
+  const scene = valueOf(controller, 91, 'scene')
+  scene.value = 0
+
+  assert.equal(mapper.convertValue(controller, scene, 0).length, 1, 'a live press is published')
+  assert.deepEqual(
+    mapper.snapshot(controller).filter((state) => state.featureExternalId.includes('scene')),
+    [],
+  )
+  assert.ok(mapper.snapshot(controller).length > 0, 'the other values are still published')
+})
+
 test('a feature id survives a build/parse round trip', () => {
   const cases = [
     {

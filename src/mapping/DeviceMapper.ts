@@ -174,14 +174,22 @@ export class DeviceMapper {
     return states
   }
 
-  /** Every state readable from the last `getNodes` snapshot of one node. */
+  /**
+   * Every state readable from the last `getNodes` snapshot of one node.
+   *
+   * Events are left out: a cached scene is a press that already happened, and
+   * since events are never deduplicated, publishing it again would trigger the
+   * user's Gladys scenes a second time.
+   */
   snapshot(node: ZwaveNode): PendingState[] {
-    return Object.values(node.values ?? {}).flatMap((value) =>
-      value.value === undefined || value.value === null
-        ? []
-        : // A snapshot replays what the node said earlier: keep its real date.
-          this.convertValue(node, value, value.value, value.lastUpdate),
-    )
+    return Object.values(node.values ?? {})
+      .flatMap((value) =>
+        value.value === undefined || value.value === null
+          ? []
+          : // A snapshot replays what the node said earlier: keep its real date.
+            this.convertValue(node, value, value.value, value.lastUpdate),
+      )
+      .filter((state) => !state.event)
   }
 
   private buildFeature(
